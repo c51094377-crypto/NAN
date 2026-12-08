@@ -14,7 +14,7 @@
   </script>
   <style>
     :root {
-      --bg-panel: rgba(12, 19, 27, 0.82);
+      --bg-panel: rgba(11, 18, 26, 0.82);
       --border-panel: rgba(154, 192, 222, 0.3);
       --text-main: #ecf3f9;
       --text-muted: #9eb3c4;
@@ -68,7 +68,7 @@
     #hud-top-left {
       top: calc(12px + var(--safe-top));
       left: calc(12px + var(--safe-left));
-      max-width: min(360px, calc(100vw - 170px));
+      max-width: min(370px, calc(100vw - 170px));
     }
 
     .org-tag {
@@ -143,7 +143,7 @@
       margin-left: -3px;
       margin-top: -3px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       box-shadow: 0 0 6px rgba(0, 0, 0, 0.75);
       z-index: 9;
       pointer-events: none;
@@ -155,7 +155,7 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 12;
-      background: rgba(9, 16, 23, 0.9);
+      background: rgba(9, 16, 23, 0.92);
       border: 1px solid var(--accent);
       color: var(--text-main);
       padding: 7px 14px;
@@ -168,7 +168,7 @@
     #help-panel {
       top: calc(74px + var(--safe-top));
       right: calc(12px + var(--safe-right));
-      width: min(340px, calc(100vw - 24px));
+      width: min(350px, calc(100vw - 24px));
       z-index: 20;
       font-size: 12px;
       line-height: 1.6;
@@ -308,13 +308,13 @@
     <header id="hud-top-left" class="hud-panel">
       <div class="org-tag">ATLANTIS NAVY // A.N.A.P.O.E.</div>
       <div id="station-name" class="station-title">N-04 OBSERVATION STATION</div>
-      <div id="sim-clock" class="clock-text">DAY 001 | 06:30:00</div>
+      <div id="sim-clock" class="clock-text">DAY 001 | 08:00:00</div>
       <div id="location-indicator" class="location-text">現在地: 屋外 (NORDIS CONTINENT)</div>
-      <div id="env-status" class="env-subtext">足跡: 0 | 除雪済: 0</div>
+      <div id="env-status" class="env-subtext">旗: 掲揚中 | 足跡: 0 | 除雪済: 0/4</div>
     </header>
 
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">BUILD: PHASE 1.5 (FOOTPRINTS &amp; SHOVEL)</div>
+      <div class="phase-badge">BUILD: PHASE 1.6 (FLAG HOIST &amp; DOOR FIX)</div>
       <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
     </aside>
 
@@ -326,9 +326,9 @@
       <ul>
         <li><strong>PC移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
         <li><strong>PC視点</strong>: 画面クリックでマウス視点ロック / Escで解除</li>
-        <li><strong>操作・雪かき</strong>: E キー (または iPad の INTERACT ボタン)</li>
+        <li><strong>ドア・旗・雪かき</strong>: E キー (または iPad の INTERACT ボタン)</li>
+        <li><strong>旗の操作</strong>: フラッグポール前で [E] により掲揚・降下を切替</li>
         <li><strong>足跡</strong>: 屋外雪原を歩くと靴跡が残り、時間経過で風化します</li>
-        <li><strong>徽章</strong>: 基地正面フラッグポールおよび管理室等にA.N.A.P.O.E.徽章を掲揚</li>
         <li><strong>iPad</strong>: 左スティックで移動、右側ドラッグで視点回転</li>
       </ul>
     </section>
@@ -366,7 +366,7 @@
         const ctx = canvas.getContext('2d');
         const img = ctx.createImageData(256, 256);
         for (let i = 0; i < img.data.length; i += 4) {
-          const v = 115 + Math.floor(Math.random() * 45);
+          const v = 112 + Math.floor(Math.random() * 48);
           img.data[i] = v;
           img.data[i + 1] = v;
           img.data[i + 2] = v;
@@ -374,8 +374,8 @@
         }
         ctx.putImageData(img, 0, 0);
 
-        // 吹雪でできた風の波紋（サストルギ風）
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        // サストルギ（極地風紋）
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
         ctx.lineWidth = 3;
         for (let y = 12; y < 256; y += 24) {
           ctx.beginPath();
@@ -390,7 +390,7 @@
         const tex = new THREE.CanvasTexture(canvas);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(90, 90);
+        tex.repeat.set(95, 95);
         return tex;
       }
 
@@ -412,7 +412,6 @@
         ctx.lineTo(128, 128);
         ctx.stroke();
 
-        // リベット表現
         ctx.fillStyle = lineHex;
         const rivets = [10, 118, 138, 246];
         for (const rx of rivets) {
@@ -453,9 +452,6 @@
         return tex;
       }
 
-      /**
-       * 添付画像（Atlantis Navy / A.N.A.P.O.E. 徽章旗）を再現するCanvasテクスチャ
-       */
       static createAnapoeFlagTexture() {
         const w = 1024;
         const h = 512;
@@ -467,7 +463,6 @@
         const navy = '#082454';
         const white = '#f4f7fb';
 
-        // 全面白ベースに濃紺ストライプ（全11本相当の横縞）
         ctx.fillStyle = white;
         ctx.fillRect(0, 0, w, h);
 
@@ -478,7 +473,6 @@
           ctx.fillRect(0, i * stripeH, w, stripeH + 0.5);
         }
 
-        // 左上カントン（濃紺）
         const cantonW = w * 0.46;
         const cantonH = h * (6 / 11);
         ctx.fillStyle = navy;
@@ -487,12 +481,10 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(1.5, 1.5, cantonW - 3, cantonH - 3);
 
-        // 徽章中心（カントン上部）
         const cx = cantonW * 0.5;
         const cy = cantonH * 0.39;
         const outerR = Math.min(cantonW, cantonH) * 0.31;
 
-        // 外円・内円
         ctx.strokeStyle = white;
         ctx.lineWidth = 5;
         ctx.beginPath();
@@ -504,7 +496,6 @@
         ctx.arc(cx, cy, outerR * 0.78, 0, Math.PI * 2);
         ctx.stroke();
 
-        // 緯線・経線（極投影グリッド）
         ctx.strokeStyle = 'rgba(244, 247, 251, 0.45)';
         ctx.lineWidth = 1.3;
         for (const rFactor of [0.28, 0.52]) {
@@ -520,7 +511,6 @@
           ctx.stroke();
         }
 
-        // 南極大陸シルエット風の多角形
         ctx.fillStyle = white;
         ctx.beginPath();
         const antPts = [
@@ -537,7 +527,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // 傾斜した軌道リング
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-0.24);
@@ -548,7 +537,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // 上部の四芒星（北/南極星）
         const starY = cy - outerR * 0.48;
         ctx.fillStyle = white;
         ctx.beginPath();
@@ -563,7 +551,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // 下部の雪片結晶
         const flakeY = cy + outerR * 0.62;
         ctx.strokeStyle = white;
         ctx.lineWidth = 2.4;
@@ -575,7 +562,6 @@
           ctx.stroke();
         }
 
-        // 月桂樹の葉（左右）
         for (const side of [-1, 1]) {
           for (let i = 0; i < 8; i++) {
             const t = i / 7;
@@ -593,7 +579,6 @@
           }
         }
 
-        // 上弧テキスト: ATLANTIS NAVY
         ctx.fillStyle = white;
         ctx.font = 'bold 21px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
@@ -611,7 +596,6 @@
           ctx.restore();
         }
 
-        // カントン周囲の星々
         const starPositions = [
           [0.08, 0.12], [0.22, 0.12], [0.78, 0.12], [0.92, 0.12],
           [0.06, 0.28], [0.16, 0.28], [0.84, 0.28], [0.94, 0.28],
@@ -622,7 +606,6 @@
           this._drawFiveStar(ctx, cantonW * sxRatio, cantonH * syRatio, 10, white);
         }
 
-        // 略称・正式名称テキスト
         const textBaseY = cantonH * 0.79;
         ctx.fillStyle = white;
         ctx.font = 'bold 26px "Segoe UI", sans-serif';
@@ -992,9 +975,8 @@
         this.maxFootprints = 260;
         this.footprints = [];
         this.stepAccumulator = 0;
-        this.stepSide = 1; // 1: 右足, -1: 左足
+        this.stepSide = 1;
 
-        // 靴底形状の凹み（濃い青みがかった雪の影）
         this.soleGeo = new THREE.BoxGeometry(0.14, 0.012, 0.29);
         this.heelGeo = new THREE.BoxGeometry(0.12, 0.014, 0.09);
 
@@ -1011,32 +993,30 @@
       }
 
       update(dt, player, clearedAreas = []) {
-        // 既存足跡の風化
-        const decayRate = 0.022; // 約45秒でフェードアウト
+        const decayRate = 0.022;
         for (let i = this.footprints.length - 1; i >= 0; i--) {
           const fp = this.footprints[i];
           fp.age += dt;
           fp.life -= decayRate * dt;
           if (fp.life <= 0) {
             this.scene.remove(fp.group);
+            fp.soleMesh.material.dispose();
+            fp.heelMesh.material.dispose();
             this.footprints.splice(i, 1);
           } else {
-            const mat = fp.soleMesh.material;
-            // Instancedでなく個別クローン管理することで個別の透明度を反映
             fp.soleMesh.material.opacity = Math.max(0, fp.life * 0.82);
             fp.heelMesh.material.opacity = Math.max(0, fp.life * 0.9);
           }
         }
 
         if (!player.isMoving) {
-          this.stepAccumulator = 0.55; // 歩き始めの1歩目を出しやすくする
+          this.stepAccumulator = 0.55;
           return;
         }
 
         const px = player.position.x;
         const pz = player.position.z;
 
-        // 基地デッキ内や除雪済みエリアには足跡をつけない
         if (!this.isOutdoorSnow(px, pz)) return;
         for (const area of clearedAreas) {
           if (area.cleared && Math.hypot(px - area.x, pz - area.z) < area.radius) {
@@ -1151,7 +1131,6 @@
           moundMesh.receiveShadow = true;
           group.add(moundMesh);
 
-          // 除雪完了後に見える踏み固められた路面の目安
           const patchGeo = new THREE.CircleGeometry(cfg.radius * 0.95, 18);
           patchGeo.rotateX(-Math.PI / 2);
           const patchMesh = new THREE.Mesh(patchGeo, this.clearedPatchMat);
@@ -1161,7 +1140,6 @@
 
           this.scene.add(group);
 
-          // 除雪前は軽く通行を妨げるコライダー
           const collider = {
             minX: cfg.x - cfg.radius * 0.65,
             maxX: cfg.x + cfg.radius * 0.65,
@@ -1176,7 +1154,7 @@
             moundMesh,
             patchMesh,
             collider,
-            progress: 0, // 0 〜 1
+            progress: 0,
             cleared: false
           });
         }
@@ -1197,7 +1175,6 @@
           pile.cleared = true;
           pile.moundMesh.visible = false;
           pile.patchMesh.visible = true;
-          // コライダーを解除して通行可能にする
           const idx = this.colliders.indexOf(pile.collider);
           if (idx !== -1) this.colliders.splice(idx, 1);
         }
@@ -1241,7 +1218,7 @@
       constructor(eventBus, options = {}) {
         this.eventBus = eventBus;
         this.day = options.day ?? 1;
-        this.secondsOfDay = options.secondsOfDay ?? 8 * 3600; // 08:00:00 開始
+        this.secondsOfDay = options.secondsOfDay ?? 8 * 3600;
         this.timeScale = options.timeScale ?? 60;
         this._uiAccumulator = 0;
       }
@@ -1275,11 +1252,16 @@
       }
     }
 
+    /**
+     * 環境システム（地形・山岳/氷塊・A.N.A.P.O.E.フラッグポールの掲揚/降下・風揺れ）
+     */
     class EnvironmentSystem {
-      constructor(scene, flagTexture, snowBumpTex) {
+      constructor(scene, eventBus, flagTexture, snowBumpTex, colliders) {
         this.scene = scene;
+        this.eventBus = eventBus;
         this.flagTexture = flagTexture;
         this.snowBumpTex = snowBumpTex;
+        this.colliders = colliders;
 
         this.skyColorDay = new THREE.Color(0x9ec6e2);
         this.skyColorTwilight = new THREE.Color(0x3f5670);
@@ -1305,14 +1287,20 @@
         this.scene.fog = this.fog;
         this.scene.background = this.skyColorDay.clone();
 
+        // 旗の掲揚状態（true: 掲揚, false: 降下）
+        this.isFlagRaised = true;
+        this.flagHoistLevel = 1.0; // 0.0(降下) 〜 1.0(掲揚)
+        this.flagMinY = 1.45;
+        this.flagMaxY = 7.65;
+
         this._buildTerrain();
         this._buildFlagpole(0, 19.5);
         this._buildPolarLandmarks();
       }
 
       _buildTerrain() {
-        const size = 600;
-        const segments = 140;
+        const size = 640;
+        const segments = 150;
         const geo = new THREE.PlaneGeometry(size, size, segments, segments);
         geo.rotateX(-Math.PI / 2);
 
@@ -1321,11 +1309,10 @@
           const x = pos.getX(i);
           const z = pos.getZ(i);
           const distFromCenter = Math.hypot(x, z);
-          // 基地周辺(半径35m)はZファイティング防止のため y = -0.02 にフラット化
           const flattenMask = THREE.MathUtils.smoothstep(distFromCenter, 34, 95);
-          const wave1 = Math.sin(x * 0.025) * Math.cos(z * 0.025) * 4.2;
-          const wave2 = Math.sin(x * 0.07 + 1.2) * Math.sin(z * 0.06) * 1.2;
-          const ridge = Math.max(0, distFromCenter - 115) * 0.14 * (0.6 + 0.4 * Math.sin(x * 0.02));
+          const wave1 = Math.sin(x * 0.025) * Math.cos(z * 0.025) * 4.4;
+          const wave2 = Math.sin(x * 0.07 + 1.2) * Math.sin(z * 0.06) * 1.3;
+          const ridge = Math.max(0, distFromCenter - 115) * 0.15 * (0.6 + 0.4 * Math.sin(x * 0.02));
           const y = -0.02 + (wave1 + wave2 + ridge) * flattenMask;
           pos.setY(i, y);
         }
@@ -1334,7 +1321,7 @@
         const snowMat = new THREE.MeshStandardMaterial({
           color: 0xeef6fc,
           bumpMap: this.snowBumpTex,
-          bumpScale: 0.04,
+          bumpScale: 0.045,
           roughness: 0.88,
           metalness: 0.02
         });
@@ -1344,10 +1331,8 @@
         this.scene.add(terrain);
       }
 
-      /**
-       * A.N.A.P.O.E. 徽章フラッグポール（風でなびくアニメーション付き）
-       */
       _buildFlagpole(x, z) {
+        this.flagpolePos = new THREE.Vector3(x, 0, z);
         const poleGroup = new THREE.Group();
         poleGroup.position.set(x, 0, z);
 
@@ -1368,7 +1353,12 @@
         base.receiveShadow = true;
         poleGroup.add(base);
 
-        const poleHeight = 8.2;
+        // 掲揚・降下操作用のクリート（ロープ留め具）
+        const cleat = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.12), poleMat);
+        cleat.position.set(0, 1.15, 0.1);
+        poleGroup.add(cleat);
+
+        const poleHeight = 8.4;
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, poleHeight, 12), poleMat);
         pole.position.y = poleHeight * 0.5 + 0.12;
         pole.castShadow = true;
@@ -1378,7 +1368,6 @@
         finial.position.y = poleHeight + 0.16;
         poleGroup.add(finial);
 
-        // 旗メッシュ（分割して波打たせる）
         const flagW = 2.6;
         const flagH = 1.3;
         const flagGeo = new THREE.PlaneGeometry(flagW, flagH, 24, 10);
@@ -1394,15 +1383,48 @@
         });
 
         this.flagMesh = new THREE.Mesh(flagGeo, flagMat);
-        this.flagMesh.position.set(0.07, poleHeight - 0.65, 0);
+        this.flagMesh.position.set(0.07, this.flagMaxY, 0);
         this.flagMesh.castShadow = true;
         poleGroup.add(this.flagMesh);
 
         this.scene.add(poleGroup);
+
+        this.colliders.push({
+          minX: x - 0.5,
+          maxX: x + 0.5,
+          minZ: z - 0.5,
+          maxZ: z + 0.5
+        });
+      }
+
+      toggleFlagHoist() {
+        this.isFlagRaised = !this.isFlagRaised;
+        this.eventBus.emit('flag:hoistChanged', {
+          isRaised: this.isFlagRaised
+        });
+      }
+
+      findInteractable(origin, direction, maxDistance = 3.8) {
+        if (!this.flagpolePos) return null;
+        const targetPos = new THREE.Vector3(this.flagpolePos.x, 1.3, this.flagpolePos.z);
+        const dist = origin.distanceTo(targetPos);
+        if (dist <= maxDistance) {
+          const toPole = targetPos.clone().sub(origin).normalize();
+          if (direction.dot(toPole) > 0.65) {
+            return {
+              type: 'flag',
+              id: 'anapoe_flagpole',
+              prompt: this.isFlagRaised
+                ? '[E] A.N.A.P.O.E. 旗を下ろす'
+                : '[E] A.N.A.P.O.E. 旗を掲揚する',
+              action: () => this.toggleFlagHoist()
+            };
+          }
+        }
+        return null;
       }
 
       _buildPolarLandmarks() {
-        // 遠景の山岳・氷塊群（Nordis Continentの景観）
         const rockMat = new THREE.MeshStandardMaterial({
           color: 0x3b4856,
           roughness: 0.9,
@@ -1431,7 +1453,7 @@
         }
       }
 
-      updateByTime(normalizedDay, elapsedSec = 0) {
+      updateByTime(normalizedDay, elapsedSec = 0, dt = 0.016) {
         const sunAngle = (normalizedDay - 0.25) * Math.PI * 2;
         const radius = 110;
         this.sunLight.position.set(
@@ -1454,17 +1476,30 @@
         this.sunLight.intensity = THREE.MathUtils.lerp(0.08, 1.9, dayFactor);
         this.hemiLight.intensity = THREE.MathUtils.lerp(0.22, 1.1, dayFactor);
 
-        // 旗の風揺れアニメーション
+        // 旗の掲揚・降下アニメーション
+        const targetHoist = this.isFlagRaised ? 1.0 : 0.0;
+        this.flagHoistLevel += (targetHoist - this.flagHoistLevel) * Math.min(1, dt * 3.2);
+
+        if (this.flagMesh) {
+          this.flagMesh.position.y = THREE.MathUtils.lerp(
+            this.flagMinY,
+            this.flagMaxY,
+            this.flagHoistLevel
+          );
+        }
+
+        // 旗の風揺れアニメーション（掲揚度が高いほど大きく波打つ）
         if (this.flagGeo && this._flagBasePos) {
           const pos = this.flagGeo.attributes.position;
           const base = this._flagBasePos;
+          const windStrength = 0.35 + 0.65 * this.flagHoistLevel;
           for (let i = 0; i < pos.count; i++) {
             const bx = base[i * 3];
             const by = base[i * 3 + 1];
             const bz = base[i * 3 + 2];
-            const pinFactor = Math.max(0, bx / 2.6); // ポール側は固定、先端ほど揺れる
-            const waveZ = Math.sin(bx * 2.8 - elapsedSec * 4.5 + by) * 0.14 * pinFactor;
-            const waveY = Math.cos(bx * 2.2 - elapsedSec * 3.2) * 0.04 * pinFactor;
+            const pinFactor = Math.max(0, bx / 2.6);
+            const waveZ = Math.sin(bx * 2.8 - elapsedSec * 4.5 + by) * 0.14 * pinFactor * windStrength;
+            const waveY = Math.cos(bx * 2.2 - elapsedSec * 3.2) * 0.04 * pinFactor * windStrength;
             pos.setXYZ(i, bx, by + waveY, bz + waveZ);
           }
           pos.needsUpdate = true;
@@ -1508,7 +1543,6 @@
         panel.userData.doorId = id;
         pivot.add(panel);
 
-        // ガラス窓スリット（観測基地らしい断熱二重窓）
         const glassMat = new THREE.MeshStandardMaterial({
           color: 0x9ec9e2,
           roughness: 0.15,
@@ -1651,7 +1685,6 @@
         this.group = new THREE.Group();
         this.scene.add(this.group);
 
-        // 基地デッキ（上面が y = 0.02 になるよう配置し、地形 y = -0.02 と重ならないようにする）
         const basePlatform = new THREE.Mesh(new THREE.BoxGeometry(56, 0.24, 36), this.accentWallMat);
         basePlatform.position.set(0, -0.1, 0);
         basePlatform.receiveShadow = true;
@@ -1701,14 +1734,14 @@
           doorSide: 'north', doorLabel: '食堂ドア'
         });
 
-        // 西側（左側）: 9.倉庫 — 東側(+X)壁にドアを配置し、ヒンジと回転方向を正確に一致させる
+        // 左側（西側）: 9.倉庫 — 東側(+X)壁にドア配置
         this._createRoom({
           name: '倉庫 (Storage)',
           x: -24, z: 0, w: 6, d: 8, h: 3.2,
           doorSide: 'east', doorLabel: '倉庫ドア'
         });
 
-        // 東側（右側）: 10.整備格納庫 — 西側(-X)壁にドアを配置
+        // 右側（東側）: 10.整備格納庫 — 西側(-X)壁にドア配置
         this._createRoom({
           name: '整備格納庫 (Hangar)',
           x: 19, z: 8, w: 10, d: 10, h: 4.2,
@@ -1771,7 +1804,6 @@
               lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
               this.group.add(lintel);
 
-              // 南壁ドアは外側(+Z)へ、北壁ドアは外側(-Z)へ開く
               const hingeX = side.cx - doorWidth * 0.5;
               const hingeZ = side.cz;
               const doorRotY = side.key === 'south' ? 0 : Math.PI;
@@ -1788,7 +1820,6 @@
                 isOpen: false
               });
             } else {
-              // 東西壁（Z方向に走る壁）
               this._addWallSegment(side.cx, side.cz - (doorWidth * 0.5 + sideLen * 0.5), sideLen, h, wallThick, Math.PI / 2, floorTopY);
               this._addWallSegment(side.cx, side.cz + (doorWidth * 0.5 + sideLen * 0.5), sideLen, h, wallThick, Math.PI / 2, floorTopY);
               const lintel = new THREE.Mesh(
@@ -1798,12 +1829,11 @@
               lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
               this.group.add(lintel);
 
-              // 東壁(rotY = +PI/2): ローカル+Xがワールド-Zに向かうため、ヒンジを z + doorWidth*0.5 に置く
-              // 西壁(rotY = -PI/2): ローカル+Xがワールド+Zに向かうため、ヒンジを z - doorWidth*0.5 に置く
+              // 左側(西側)部屋・倉庫の東壁(side.key === 'east')は rotY = 0 に配置し、+X方向へパネルを伸ばして開口部に正確に収める
               const isEast = side.key === 'east';
               const hingeX = side.cx;
-              const hingeZ = isEast ? side.cz + doorWidth * 0.5 : side.cz - doorWidth * 0.5;
-              const doorRotY = isEast ? Math.PI / 2 : -Math.PI / 2;
+              const hingeZ = isEast ? side.cz - doorWidth * 0.5 : side.cz + doorWidth * 0.5;
+              const doorRotY = isEast ? 0 : Math.PI;
               const openSign = isEast ? -1 : 1;
 
               this.doorSystem.createDoor({
@@ -1855,23 +1885,18 @@
           return m;
         };
 
-        // 管理室：デスク・端末
         addBox(-19.5, -10.2, 2.2, 0.78, 0.9, this.propWoodMat, true);
         addBox(-19.5, -10.2, 0.7, 0.45, 0.12, this.propMetalMat, false);
 
-        // 気象観測室・研究室：実験台
         addBox(-9, -10.5, 3.0, 0.85, 1.0, this.propMetalMat, true);
         addBox(0, -10.5, 3.4, 0.85, 1.1, this.propMetalMat, true);
 
-        // 通信室：通信ラック
         addBox(11.5, -10.5, 1.1, 1.9, 0.8, this.propMetalMat, true);
         addBox(13.0, -10.5, 1.1, 1.9, 0.8, this.propMetalMat, true);
 
-        // 発電室：発電ユニット
         addBox(-19.5, 9.5, 1.8, 1.5, 1.2, this.propMetalMat, true);
         addBox(-16.5, 9.5, 1.8, 1.5, 1.2, this.propMetalMat, true);
 
-        // 機械室：貯水/配管タンク
         const tankMat = new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.4, metalness: 0.5 });
         const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.1, 16), tankMat);
         tank.position.set(-9, y0 + 1.05, 9.8);
@@ -1879,24 +1904,17 @@
         this.group.add(tank);
         this.colliders.push({ minX: -9.85, maxX: -8.15, minZ: 8.95, maxZ: 10.65 });
 
-        // 居住区：ベッド・机
         addBox(-2.2, 9.8, 1.1, 0.55, 2.0, this.propWoodMat, true);
         addBox(2.2, 9.8, 1.1, 0.55, 2.0, this.propWoodMat, true);
 
-        // 食堂：ダイニングテーブル
         addBox(9.5, 9.2, 2.6, 0.76, 1.1, this.propWoodMat, true);
 
-        // 倉庫：物資ラック
         addBox(-25.8, -1.5, 1.0, 1.8, 2.4, this.propWoodMat, true);
         addBox(-25.8, 1.8, 1.0, 1.8, 2.4, this.propWoodMat, true);
 
-        // 整備格納庫：作業台
         addBox(21.5, 10.5, 3.2, 0.9, 1.2, this.propMetalMat, true);
       }
 
-      /**
-       * 管理室および正面エントランス壁面に A.N.A.P.O.E. 徽章パネルを掲揚
-       */
       _buildWallEmblemPlaques() {
         const plaqueMat = new THREE.MeshStandardMaterial({
           map: this.flagTexture,
@@ -1904,12 +1922,10 @@
           metalness: 0.1
         });
 
-        // 管理室北壁
         const adminPlaque = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.06), plaqueMat);
         adminPlaque.position.set(-18, 2.1, -11.84);
         this.group.add(adminPlaque);
 
-        // 居住区・中央通路北側（研究室南壁の外側上部）
         const hallPlaque = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.06), plaqueMat);
         hallPlaque.position.set(0, 2.35, -3.84);
         this.group.add(hallPlaque);
@@ -1999,13 +2015,20 @@
         const panelTex = TextureFactory.createPanelTexture();
         const floorTex = TextureFactory.createFloorGrateTexture();
 
+        this.colliders = [];
         this.timeSystem = new TimeSystem(this.eventBus);
-        this.environment = new EnvironmentSystem(this.scene, flagTexture, snowBumpTex);
+        this.environment = new EnvironmentSystem(
+          this.scene,
+          this.eventBus,
+          flagTexture,
+          snowBumpTex,
+          this.colliders
+        );
         this.doorSystem = new DoorSystem(this.scene, this.eventBus);
 
         const builder = new StationBuilder(this.scene, this.doorSystem, flagTexture, panelTex, floorTex);
         const stationData = builder.buildN04Station();
-        this.colliders = stationData.colliders;
+        this.colliders.push(...stationData.colliders);
         this.zones = stationData.zones;
 
         this.shovelSystem = new SnowShovelSystem(this.scene, this.eventBus, this.colliders);
@@ -2032,6 +2055,14 @@
 
         this.eventBus.on('door:toggled', ({ label, isOpen }) => {
           this.showToast(`${label}: ${isOpen ? '開放' : '閉鎖'}`);
+        });
+
+        this.eventBus.on('flag:hoistChanged', ({ isRaised }) => {
+          this.showToast(
+            isRaised
+              ? 'A.N.A.P.O.E. 旗を掲揚しました'
+              : 'A.N.A.P.O.E. 旗を下ろしました'
+          );
         });
 
         this.eventBus.on('shovel:used', ({ label, progress, cleared }) => {
@@ -2088,7 +2119,6 @@
       }
 
       _isOutdoorSnow(x, z) {
-        // 基地土台デッキ(±28, ±18)および屋外観測所デッキ(14.5〜21.5, -19.5〜-12.5)の外側が雪原
         const onBaseDeck = Math.abs(x) <= 28 && Math.abs(z) <= 18;
         const onObsDeck = x >= 14.5 && x <= 21.5 && z >= -19.5 && z <= -12.5;
         return !onBaseDeck && !onObsDeck;
@@ -2127,8 +2157,9 @@
       _updateInteractionPrompt() {
         const { origin, dir } = this.player.getForwardRay();
         const doorTarget = this.doorSystem.findInteractable(origin, dir, 3.0);
+        const flagTarget = this.environment.findInteractable(origin, dir, 3.8);
         const shovelTarget = this.shovelSystem.findInteractable(origin, dir, 3.6);
-        const target = doorTarget || shovelTarget;
+        const target = doorTarget || flagTarget || shovelTarget;
         this.currentInteractable = target;
 
         if (target) {
@@ -2141,10 +2172,11 @@
 
       _updateEnvStatus() {
         if (!this.envStatusEl) return;
+        const flagLabel = this.environment.isFlagRaised ? '掲揚中' : '降下中';
         const fpCount = this.footprintSystem.getCount();
         const cleared = this.shovelSystem.getClearedCount();
         const total = this.shovelSystem.piles.length;
-        this.envStatusEl.textContent = `足跡: ${fpCount} | 除雪済: ${cleared}/${total}`;
+        this.envStatusEl.textContent = `旗: ${flagLabel} | 足跡: ${fpCount} | 除雪済: ${cleared}/${total}`;
       }
 
       showToast(message) {
@@ -2166,7 +2198,7 @@
 
         this.timeSystem.update(dt);
         const snap = this.timeSystem.getSnapshot();
-        this.environment.updateByTime(snap.normalizedDay, this.elapsedSec);
+        this.environment.updateByTime(snap.normalizedDay, this.elapsedSec, dt);
 
         this.player.update(dt);
         this.doorSystem.update(dt);
