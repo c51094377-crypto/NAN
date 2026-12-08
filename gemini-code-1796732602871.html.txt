@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>POLAR OBSERVER — A.N.A.P.O.E. | N-04 Observation Station</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- HUD: 左上（基地・時刻・現在地） -->
+    <header id="hud-top-left" class="hud-panel">
+      <div class="org-tag">ATLANTIS NAVY // A.N.A.P.O.E.</div>
+      <div id="station-name" class="station-title">N-04 OBSERVATION STATION</div>
+      <div id="sim-clock" class="clock-text">DAY 001 | 06:00:00</div>
+      <div id="location-indicator" class="location-text">現在地: 屋外 (NORDIS CONTINENT)</div>
+    </header>
+
+    <!-- HUD: 右上（Phase表示・操作ヘルプ切替） -->
+    <aside id="hud-top-right" class="hud-panel">
+      <div class="phase-badge">BUILD: PHASE 1 (CORE WALKTHROUGH)</div>
+      <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
+    </aside>
+
+    <!-- 中央レティクル & インタラクトプロンプト -->
+    <div id="crosshair" aria-hidden="true"></div>
+    <div id="interact-prompt" class="prompt-banner hidden"></div>
+
+    <!-- PC操作ガイド -->
+    <section id="help-panel" class="hud-panel hidden">
+      <h2>操作ガイド (PC / iPad)</h2>
+      <ul>
+        <li><strong>PC移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
+        <li><strong>PC視点</strong>: 画面クリックでマウス視点ロック / Escで解除</li>
+        <li><strong>操作 (ドア等)</strong>: E キー (または iPad の INTERACT ボタン)</li>
+        <li><strong>端末・インベントリ・設定 (Phase 2以降)</strong>: Tab / I / Esc</li>
+        <li><strong>iPad</strong>: 左スティックで移動、右側ドラッグで視点回転</li>
+      </ul>
+    </section>
+
+    <!-- ステータス通知トースト -->
+    <div id="toast-container"></div>
+
+    <!-- iPad / タッチコントロール -->
+    <div id="touch-controls" class="touch-only">
+      <div id="stick-zone" class="stick-zone" aria-label="移動スティック">
+        <div id="stick-base" class="stick-base">
+          <div id="stick-thumb" class="stick-thumb"></div>
+        </div>
+      </div>
+
+      <div id="look-zone" class="look-zone" aria-label="視点操作エリア"></div>
+
+      <div class="action-buttons">
+        <button id="btn-sprint-touch" type="button" class="touch-btn secondary">RUN</button>
+        <button id="btn-interact-touch" type="button" class="touch-btn primary">INTERACT (E)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
