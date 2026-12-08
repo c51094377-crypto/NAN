@@ -314,7 +314,7 @@
     </header>
 
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">BUILD: PHASE 1.7 (DOOR HINGE FIX)</div>
+      <div class="phase-badge">BUILD: PHASE 1.8 (FOOTPRINT &amp; PROPS)</div>
       <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
     </aside>
 
@@ -327,8 +327,7 @@
         <li><strong>PC移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
         <li><strong>PC視点</strong>: 画面クリックでマウス視点ロック / Escで解除</li>
         <li><strong>ドア・旗・雪かき</strong>: E キー (または iPad の INTERACT ボタン)</li>
-        <li><strong>旗の操作</strong>: フラッグポール前で [E] により掲揚・降下を切替</li>
-        <li><strong>足跡</strong>: 屋外雪原を歩くと靴跡が残り、時間経過で風化します</li>
+        <li><strong>足跡</strong>: 屋外雪原で移動方向と靴の向きが一致した足跡を生成</li>
         <li><strong>iPad</strong>: 左スティックで移動、右側ドラッグで視点回転</li>
       </ul>
     </section>
@@ -895,6 +894,7 @@
         this.isMoving = false;
         this.isSprinting = false;
         this.moveYaw = Math.PI;
+        this.facingYaw = Math.PI;
         this._syncCamera();
       }
 
@@ -918,6 +918,8 @@
 
         const horizontalSpeed = moveDir.length();
         this.isMoving = horizontalSpeed > 0.001;
+        // 人の体の向き（つま先が向く方向）はカメラの水平yawに追従させる（後退時は後ろ向きの足跡になる）
+        this.facingYaw = Math.atan2(-Math.sin(this.yaw), -Math.cos(this.yaw));
 
         if (this.isMoving) {
           moveDir.normalize();
@@ -959,6 +961,9 @@
       }
     }
 
+    /**
+     * 地面足跡システム（つま先・踏まず・かかと形状、進行と靴向きの整合、人間らしい歩幅・左右間隔）
+     */
     class FootprintSystem {
       constructor(scene, getGroundHeight, isOutdoorSnow) {
         this.scene = scene;
@@ -967,18 +972,20 @@
 
         this.maxFootprints = 260;
         this.footprints = [];
-        this.stepAccumulator = 0;
-        this.stepSide = 1;
+        this.stepAccumulator = 0.65;
+        this.stepSide = 1; // 1: 右足, -1: 左足
 
-        this.soleGeo = new THREE.BoxGeometry(0.14, 0.012, 0.29);
-        this.heelGeo = new THREE.BoxGeometry(0.12, 0.014, 0.09);
+        // 人間のブーツ/靴底形状（ローカル +Z がつま先方向、-Z がかかと方向）
+        this.forefootGeo = new THREE.BoxGeometry(0.125, 0.014, 0.14);
+        this.archGeo = new THREE.BoxGeometry(0.085, 0.01, 0.09);
+        this.heelGeo = new THREE.BoxGeometry(0.11, 0.015, 0.075);
 
         this.snowShadowMat = new THREE.MeshStandardMaterial({
-          color: 0x9eb8cf,
+          color: 0x8eaac4,
           roughness: 0.95,
           metalness: 0.0,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.88,
           polygonOffset: true,
           polygonOffsetFactor: -2,
           polygonOffsetUnits: -2
@@ -993,17 +1000,20 @@
           fp.life -= decayRate * dt;
           if (fp.life <= 0) {
             this.scene.remove(fp.group);
-            fp.soleMesh.material.dispose();
+            fp.forefootMesh.material.dispose();
+            fp.archMesh.material.dispose();
             fp.heelMesh.material.dispose();
             this.footprints.splice(i, 1);
           } else {
-            fp.soleMesh.material.opacity = Math.max(0, fp.life * 0.82);
-            fp.heelMesh.material.opacity = Math.max(0, fp.life * 0.9);
+            const op = Math.max(0, fp.life);
+            fp.forefootMesh.material.opacity = op * 0.86;
+            fp.archMesh.material.opacity = op * 0.58;
+            fp.heelMesh.material.opacity = op * 0.92;
           }
         }
 
         if (!player.isMoving) {
-          this.stepAccumulator = 0.55;
+          this.stepAccumulator = Math.max(this.stepAccumulator, 0.65);
           return;
         }
 
@@ -1018,55 +1028,66 @@
         }
 
         const speed = player.isSprinting ? player.sprintSpeed : player.walkSpeed;
-        const strideLength = player.isSprinting ? 1.15 : 0.78;
+        const strideLength = player.isSprinting ? 1.05 : 0.72;
         this.stepAccumulator += speed * dt;
 
         if (this.stepAccumulator >= strideLength) {
           this.stepAccumulator = 0;
-          this._spawnFootprint(px, pz, player.moveYaw, this.stepSide, player.isSprinting);
+          this._spawnFootprint(px, pz, player.facingYaw, this.stepSide, player.isSprinting);
           this.stepSide *= -1;
         }
       }
 
-      _spawnFootprint(x, z, yaw, side, isSprinting) {
+      _spawnFootprint(x, z, facingYaw, side, isSprinting) {
         if (this.footprints.length >= this.maxFootprints) {
           const oldest = this.footprints.shift();
           this.scene.remove(oldest.group);
-          oldest.soleMesh.material.dispose();
+          oldest.forefootMesh.material.dispose();
+          oldest.archMesh.material.dispose();
           oldest.heelMesh.material.dispose();
         }
 
         const groundY = this.getGroundHeight(x, z);
-        const lateralOffset = side * 0.13;
-        const rightX = Math.cos(yaw);
-        const rightZ = -Math.sin(yaw);
+        // facingYaw方向（ローカル+Z）を基準に右方向ベクトルを算出
+        const forwardX = Math.sin(facingYaw);
+        const forwardZ = Math.cos(facingYaw);
+        const rightX = Math.cos(facingYaw);
+        const rightZ = -Math.sin(facingYaw);
 
-        const fx = x + rightX * lateralOffset;
-        const fz = z + rightZ * lateralOffset;
+        // 人間の自然な左右の足間隔（約0.22m）＋わずかなつま先開き
+        const lateralOffset = side * 0.11;
+        const fx = x + rightX * lateralOffset + forwardX * 0.04;
+        const fz = z + rightZ * lateralOffset + forwardZ * 0.04;
 
         const group = new THREE.Group();
         group.position.set(fx, groundY + 0.008, fz);
-        group.rotation.y = yaw;
+        group.rotation.y = facingYaw + side * 0.06;
 
         const depthScale = isSprinting ? 1.25 : 1.0;
 
-        const soleMat = this.snowShadowMat.clone();
+        const forefootMat = this.snowShadowMat.clone();
+        const archMat = this.snowShadowMat.clone();
         const heelMat = this.snowShadowMat.clone();
 
-        const soleMesh = new THREE.Mesh(this.soleGeo, soleMat);
-        soleMesh.position.set(0, 0, 0.04);
-        soleMesh.scale.set(1, depthScale, 1);
+        const forefootMesh = new THREE.Mesh(this.forefootGeo, forefootMat);
+        forefootMesh.position.set(0, 0, 0.075);
+        forefootMesh.scale.set(1, depthScale, 1);
+
+        const archMesh = new THREE.Mesh(this.archGeo, archMat);
+        archMesh.position.set(side * 0.012, -0.001, -0.02);
+        archMesh.scale.set(1, depthScale, 1);
 
         const heelMesh = new THREE.Mesh(this.heelGeo, heelMat);
-        heelMesh.position.set(0, 0.002, -0.12);
+        heelMesh.position.set(0, 0.001, -0.105);
         heelMesh.scale.set(1, depthScale, 1);
 
-        group.add(soleMesh, heelMesh);
+        group.add(forefootMesh, archMesh, heelMesh);
         this.scene.add(group);
 
         this.footprints.push({
           group,
-          soleMesh,
+          forefootMesh,
+          archMesh,
           heelMesh,
           age: 0,
           life: 1.0
@@ -1627,6 +1648,9 @@
       }
     }
 
+    /**
+     * 複合3D設備・什器ビルダー（研究台・キッチン・テーブル・椅子・ベッド・発電機・タンク・ラック・観測マスト）
+     */
     class StationBuilder {
       constructor(scene, doorSystem, flagTexture, panelTex, floorTex) {
         this.scene = scene;
@@ -1652,15 +1676,32 @@
           roughness: 0.72,
           metalness: 0.25
         });
-        this.propMetalMat = new THREE.MeshStandardMaterial({
-          color: 0x6b7c8c,
-          roughness: 0.35,
-          metalness: 0.75
+        this.steelMat = new THREE.MeshStandardMaterial({
+          color: 0x738596,
+          roughness: 0.34,
+          metalness: 0.78
         });
-        this.propWoodMat = new THREE.MeshStandardMaterial({
-          color: 0x8b6b4a,
-          roughness: 0.7,
+        this.darkMetalMat = new THREE.MeshStandardMaterial({
+          color: 0x2c3640,
+          roughness: 0.45,
+          metalness: 0.7
+        });
+        this.woodMat = new THREE.MeshStandardMaterial({
+          color: 0x8f6b47,
+          roughness: 0.68,
           metalness: 0.05
+        });
+        this.fabricMat = new THREE.MeshStandardMaterial({
+          color: 0x3f5e78,
+          roughness: 0.85,
+          metalness: 0.02
+        });
+        this.screenMat = new THREE.MeshStandardMaterial({
+          color: 0x295678,
+          emissive: 0x1c4c70,
+          emissiveIntensity: 0.75,
+          roughness: 0.2,
+          metalness: 0.1
         });
       }
 
@@ -1673,7 +1714,6 @@
         basePlatform.receiveShadow = true;
         this.group.add(basePlatform);
 
-        // 北側4室: 1.管理室 / 2.気象観測室 / 3.研究室 / 4.通信室
         this._createRoom({
           name: '管理室 (Administration)',
           x: -18, z: -8, w: 8, d: 8, h: 3.2,
@@ -1695,7 +1735,6 @@
           doorSide: 'south', doorLabel: '通信室ドア'
         });
 
-        // 南側4室: 5.発電室 / 6.機械室 / 7.居住区 / 8.食堂
         this._createRoom({
           name: '発電室 (Power Plant)',
           x: -18, z: 8, w: 8, d: 8, h: 3.4,
@@ -1717,14 +1756,12 @@
           doorSide: 'north', doorLabel: '食堂ドア'
         });
 
-        // 左側（西側）: 9.倉庫 — 東側(+X)壁にドア配置
         this._createRoom({
           name: '倉庫 (Storage)',
           x: -24, z: 0, w: 6, d: 8, h: 3.2,
           doorSide: 'east', doorLabel: '倉庫ドア'
         });
 
-        // 右側（東側）: 10.整備格納庫 — 西側(-X)壁にドア配置
         this._createRoom({
           name: '整備格納庫 (Hangar)',
           x: 19, z: 8, w: 10, d: 10, h: 4.2,
@@ -1732,7 +1769,7 @@
         });
 
         this._buildOutdoorObservationDeck(18, -16);
-        this._buildInteriorProps();
+        this._buildDetailedFurnishings();
         this._buildWallEmblemPlaques();
         this._addInteriorLights();
 
@@ -1786,12 +1823,10 @@
               lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
               this.group.add(lintel);
 
-              // south壁: rotY = 0 (+Xが東)、north壁: rotY = PI (+Xが西)
               const isSouth = side.key === 'south';
               const hingeX = isSouth ? side.cx - doorWidth * 0.5 : side.cx + doorWidth * 0.5;
               const hingeZ = side.cz + (isSouth ? 0.14 : -0.14);
               const doorRotY = isSouth ? 0 : Math.PI;
-              const openSign = -1;
 
               this.doorSystem.createDoor({
                 id: `door_${name}`,
@@ -1800,7 +1835,7 @@
                 height: doorHeight,
                 position: { x: hingeX, y: floorTopY, z: hingeZ },
                 rotationY: doorRotY,
-                openSign,
+                openSign: -1,
                 isOpen: false
               });
             } else {
@@ -1813,12 +1848,10 @@
               lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
               this.group.add(lintel);
 
-              // east壁: rotY = -PI/2 (+Xが北)、west壁: rotY = +PI/2 (+Xが南)
               const isEast = side.key === 'east';
               const hingeX = side.cx + (isEast ? 0.14 : -0.14);
               const hingeZ = isEast ? side.cz + doorWidth * 0.5 : side.cz - doorWidth * 0.5;
               const doorRotY = isEast ? -Math.PI * 0.5 : Math.PI * 0.5;
-              const openSign = -1;
 
               this.doorSystem.createDoor({
                 id: `door_${name}`,
@@ -1827,7 +1860,7 @@
                 height: doorHeight,
                 position: { x: hingeX, y: floorTopY, z: hingeZ },
                 rotationY: doorRotY,
-                openSign,
+                openSign: -1,
                 isOpen: false
               });
             }
@@ -1855,48 +1888,390 @@
         });
       }
 
-      _buildInteriorProps() {
+      /**
+       * 複合3D設備・什器群の生成
+       */
+      _buildDetailedFurnishings() {
         const y0 = 0.16;
-        const addBox = (x, z, w, h, d, mat, solid = false) => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-          m.position.set(x, y0 + h * 0.5, z);
-          m.castShadow = true;
-          m.receiveShadow = true;
-          this.group.add(m);
-          if (solid) {
-            this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+
+        // 1. 管理室：指揮デスク＋デュアルモニター＋椅子
+        this._createDeskWithMonitors(-19.5, -10.3, 2.4, 0.95, y0, 2);
+        this._createChair(-19.5, -9.4, y0, 0);
+
+        // 2. 気象観測室：気象解析コンソール＋計測ユニット
+        this._createLabBench(-9.0, -10.5, 3.2, 1.05, y0, true);
+        this._createChair(-9.8, -9.5, y0, 0);
+        this._createChair(-8.2, -9.5, y0, 0);
+
+        // 3. 研究室：コア分析ベンチ＋顕微鏡/試薬スタンド＋スツール
+        this._createLabBench(0.0, -10.5, 3.6, 1.15, y0, false);
+        this._createChair(-1.0, -9.4, y0, 0);
+        this._createChair(1.0, -9.4, y0, 0);
+
+        // 4. 通信室：通信ラック（放熱スリット・ステータスランプ付き）
+        this._createServerRack(11.2, -10.6, y0);
+        this._createServerRack(12.6, -10.6, y0);
+
+        // 5. 発電室：ディーゼル発電ユニット（筐体・ラジエータ・排気管・制御盤）
+        this._createGeneratorUnit(-19.6, 9.6, y0);
+        this._createGeneratorUnit(-16.2, 9.6, y0);
+
+        // 6. 機械室：貯水タンク（鏡板・架台・配管）
+        this._createWaterTank(-9.0, 9.8, y0);
+
+        // 7. 居住区：ベッド（フレーム・マットレス・枕・ヘッドボード）2台
+        this._createBed(-2.3, 9.8, y0);
+        this._createBed(2.3, 9.8, y0);
+
+        // 8. 食堂：ダイニングテーブル＋椅子4脚＋キッチンカウンター/コンロ
+        this._createDiningTable(9.5, 8.8, 2.8, 1.1, y0);
+        this._createChair(8.6, 7.9, y0, Math.PI);
+        this._createChair(10.4, 7.9, y0, Math.PI);
+        this._createChair(8.6, 9.7, y0, 0);
+        this._createChair(10.4, 9.7, y0, 0);
+        this._createKitchenCounter(11.8, 11.2, y0);
+
+        // 9. 倉庫：多段ラック＋物資コンテナ
+        this._createStorageRack(-25.8, -1.6, y0);
+        this._createStorageRack(-25.8, 1.8, y0);
+
+        // 10. 整備格納庫：整備ワークベンチ
+        this._createLabBench(21.5, 10.6, 3.4, 1.2, y0, true);
+      }
+
+      _createDeskWithMonitors(x, z, w, d, y0, monitorCount = 2) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const topH = 0.76;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), this.woodMat);
+        top.position.y = topH;
+        top.castShadow = true;
+        top.receiveShadow = true;
+        g.add(top);
+
+        // 4本脚
+        const legGeo = new THREE.BoxGeometry(0.06, topH - 0.03, 0.06);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
+            leg.position.set(sx * (w * 0.45), (topH - 0.03) * 0.5, sz * (d * 0.42));
+            leg.castShadow = true;
+            g.add(leg);
           }
-          return m;
-        };
+        }
 
-        addBox(-19.5, -10.2, 2.2, 0.78, 0.9, this.propWoodMat, true);
-        addBox(-19.5, -10.2, 0.7, 0.45, 0.12, this.propMetalMat, false);
+        // モニター群
+        for (let i = 0; i < monitorCount; i++) {
+          const mx = (i - (monitorCount - 1) * 0.5) * 0.65;
+          const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), this.darkMetalMat);
+          stand.position.set(mx, topH + 0.11, -d * 0.22);
+          g.add(stand);
 
-        addBox(-9, -10.5, 3.0, 0.85, 1.0, this.propMetalMat, true);
-        addBox(0, -10.5, 3.4, 0.85, 1.1, this.propMetalMat, true);
+          const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.04), this.darkMetalMat);
+          bezel.position.set(mx, topH + 0.32, -d * 0.22);
+          g.add(bezel);
 
-        addBox(11.5, -10.5, 1.1, 1.9, 0.8, this.propMetalMat, true);
-        addBox(13.0, -10.5, 1.1, 1.9, 0.8, this.propMetalMat, true);
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.28), this.screenMat);
+          screen.position.set(mx, topH + 0.32, -d * 0.22 + 0.022);
+          g.add(screen);
+        }
 
-        addBox(-19.5, 9.5, 1.8, 1.5, 1.2, this.propMetalMat, true);
-        addBox(-16.5, 9.5, 1.8, 1.5, 1.2, this.propMetalMat, true);
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+      }
 
-        const tankMat = new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.4, metalness: 0.5 });
-        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.1, 16), tankMat);
-        tank.position.set(-9, y0 + 1.05, 9.8);
-        tank.castShadow = true;
-        this.group.add(tank);
-        this.colliders.push({ minX: -9.85, maxX: -8.15, minZ: 8.95, maxZ: 10.65 });
+      _createLabBench(x, z, w, d, y0, withInstruments = true) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
 
-        addBox(-2.2, 9.8, 1.1, 0.55, 2.0, this.propWoodMat, true);
-        addBox(2.2, 9.8, 1.1, 0.55, 2.0, this.propWoodMat, true);
+        const benchH = 0.86;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), this.steelMat);
+        top.position.y = benchH;
+        top.castShadow = true;
+        top.receiveShadow = true;
+        g.add(top);
 
-        addBox(9.5, 9.2, 2.6, 0.76, 1.1, this.propWoodMat, true);
+        // 側面フレーム＆下部棚
+        const sideGeo = new THREE.BoxGeometry(0.08, benchH - 0.03, d * 0.9);
+        for (const sx of [-1, 1]) {
+          const frame = new THREE.Mesh(sideGeo, this.darkMetalMat);
+          frame.position.set(sx * (w * 0.45), (benchH - 0.03) * 0.5, 0);
+          frame.castShadow = true;
+          g.add(frame);
+        }
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(w * 0.88, 0.04, d * 0.75), this.darkMetalMat);
+        shelf.position.y = 0.24;
+        g.add(shelf);
 
-        addBox(-25.8, -1.5, 1.0, 1.8, 2.4, this.propWoodMat, true);
-        addBox(-25.8, 1.8, 1.0, 1.8, 2.4, this.propWoodMat, true);
+        if (withInstruments) {
+          const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.32, 0.05), this.darkMetalMat);
+          monitor.position.set(-w * 0.22, benchH + 0.25, -d * 0.24);
+          g.add(monitor);
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.26), this.screenMat);
+          screen.position.set(-w * 0.22, benchH + 0.25, -d * 0.24 + 0.028);
+          g.add(screen);
 
-        addBox(21.5, 10.5, 3.2, 0.9, 1.2, this.propMetalMat, true);
+          const analyzer = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.36), this.wallMat);
+          analyzer.position.set(w * 0.18, benchH + 0.17, 0.05);
+          analyzer.castShadow = true;
+          g.add(analyzer);
+        }
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+      }
+
+      _createChair(x, z, y0, rotY = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+        g.rotation.y = rotY;
+
+        const seatH = 0.45;
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.46), this.fabricMat);
+        seat.position.y = seatH;
+        seat.castShadow = true;
+        g.add(seat);
+
+        const legGeo = new THREE.CylinderGeometry(0.022, 0.022, seatH, 8);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
+            leg.position.set(sx * 0.19, seatH * 0.5, sz * 0.19);
+            g.add(leg);
+          }
+        }
+
+        const backPostGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.44, 8);
+        for (const sx of [-1, 1]) {
+          const post = new THREE.Mesh(backPostGeo, this.darkMetalMat);
+          post.position.set(sx * 0.18, seatH + 0.22, -0.2);
+          g.add(post);
+        }
+
+        const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.04), this.fabricMat);
+        backrest.position.set(0, seatH + 0.34, -0.21);
+        backrest.castShadow = true;
+        g.add(backrest);
+
+        this.scene.add(g);
+      }
+
+      _createDiningTable(x, z, w, d, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const topH = 0.74;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), this.woodMat);
+        top.position.y = topH;
+        top.castShadow = true;
+        top.receiveShadow = true;
+        g.add(top);
+
+        const legGeo = new THREE.BoxGeometry(0.07, topH - 0.03, 0.07);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
+            leg.position.set(sx * (w * 0.43), (topH - 0.03) * 0.5, sz * (d * 0.4));
+            g.add(leg);
+          }
+        }
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+      }
+
+      _createKitchenCounter(x, z, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const w = 2.4;
+        const d = 0.72;
+        const h = 0.88;
+
+        const cabinet = new THREE.Mesh(new THREE.BoxGeometry(w, h - 0.05, d), this.steelMat);
+        cabinet.position.y = (h - 0.05) * 0.5;
+        cabinet.castShadow = true;
+        g.add(cabinet);
+
+        const counterTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.05, d + 0.04), this.darkMetalMat);
+        counterTop.position.y = h - 0.025;
+        g.add(counterTop);
+
+        // シンク槽＆IHコンロ部
+        const sink = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.02, 0.44), this.wallMat);
+        sink.position.set(-0.55, h + 0.005, 0);
+        g.add(sink);
+
+        const burnerMat = new THREE.MeshStandardMaterial({ color: 0x181c20, roughness: 0.3 });
+        for (const bx of [0.35, 0.82]) {
+          const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), burnerMat);
+          burner.position.set(bx, h + 0.01, 0);
+          g.add(burner);
+        }
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+      }
+
+      _createBed(x, z, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const w = 1.15;
+        const l = 2.05;
+
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.24, l), this.woodMat);
+        frame.position.y = 0.12;
+        frame.castShadow = true;
+        g.add(frame);
+
+        const headboard = new THREE.Mesh(new THREE.BoxGeometry(w, 0.82, 0.07), this.woodMat);
+        headboard.position.set(0, 0.41, -l * 0.48);
+        headboard.castShadow = true;
+        g.add(headboard);
+
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, 0.18, l - 0.12), this.fabricMat);
+        mattress.position.set(0, 0.33, 0.02);
+        mattress.castShadow = true;
+        g.add(mattress);
+
+        const pillowMat = new THREE.MeshStandardMaterial({ color: 0xe8eff5, roughness: 0.8 });
+        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.32), pillowMat);
+        pillow.position.set(0, 0.46, -l * 0.32);
+        g.add(pillow);
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - l * 0.5, maxZ: z + l * 0.5 });
+      }
+
+      _createServerRack(x, z, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const w = 0.95;
+        const h = 1.95;
+        const d = 0.78;
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.darkMetalMat);
+        body.position.y = h * 0.5;
+        body.castShadow = true;
+        g.add(body);
+
+        // 機器ベイ＆インジケータランプ
+        const ledMat = new THREE.MeshStandardMaterial({
+          color: 0x4be09b,
+          emissive: 0x29b875,
+          emissiveIntensity: 0.9
+        });
+        for (let i = 0; i < 5; i++) {
+          const bayY = 0.35 + i * 0.32;
+          const bay = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.18, 0.03), this.steelMat);
+          bay.position.set(0, bayY, d * 0.5 + 0.01);
+          g.add(bay);
+
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.02), ledMat);
+          led.position.set(w * 0.32, bayY + 0.04, d * 0.5 + 0.03);
+          g.add(led);
+        }
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+      }
+
+      _createGeneratorUnit(x, z, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const w = 1.9;
+        const h = 1.45;
+        const d = 1.15;
+
+        const skid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.14, d + 0.1), this.darkMetalMat);
+        skid.position.y = 0.07;
+        g.add(skid);
+
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(w, h - 0.14, d), this.steelMat);
+        housing.position.y = 0.14 + (h - 0.14) * 0.5;
+        housing.castShadow = true;
+        g.add(housing);
+
+        // 上部排気パイプ
+        const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.65, 12), this.darkMetalMat);
+        exhaust.position.set(-w * 0.25, h + 0.25, -d * 0.2);
+        exhaust.castShadow = true;
+        g.add(exhaust);
+
+        // 制御パネル
+        const ctrlPanel = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.08), this.screenMat);
+        ctrlPanel.position.set(w * 0.28, h * 0.62, d * 0.5 + 0.02);
+        g.add(ctrlPanel);
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
+      }
+
+      _createWaterTank(x, z, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const tankMat = new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.38, metalness: 0.55 });
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 1.85, 20), tankMat);
+        cyl.position.y = 1.12;
+        cyl.castShadow = true;
+        g.add(cyl);
+
+        const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.82, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), tankMat);
+        domeTop.position.y = 2.045;
+        g.add(domeTop);
+
+        // 4本脚架台
+        const legGeo = new THREE.BoxGeometry(0.08, 0.2, 0.08);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
+            leg.position.set(sx * 0.55, 0.1, sz * 0.55);
+            g.add(leg);
+          }
+        }
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - 0.85, maxX: x + 0.85, minZ: z - 0.85, maxZ: z + 0.85 });
+      }
+
+      _createStorageRack(x, z, y0) {
+        const g = new THREE.Group();
+        g.position.set(x, y0, z);
+
+        const w = 0.95;
+        const d = 2.2;
+        const h = 1.85;
+
+        const postGeo = new THREE.BoxGeometry(0.06, h, 0.06);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const post = new THREE.Mesh(postGeo, this.darkMetalMat);
+            post.position.set(sx * (w * 0.45), h * 0.5, sz * (d * 0.45));
+            post.castShadow = true;
+            g.add(post);
+          }
+        }
+
+        const crateMat = new THREE.MeshStandardMaterial({ color: 0x6b849c, roughness: 0.6, metalness: 0.2 });
+        for (const sy of [0.45, 1.05, 1.65]) {
+          const shelf = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), this.steelMat);
+          shelf.position.y = sy;
+          shelf.castShadow = true;
+          g.add(shelf);
+
+          const crate = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.68), crateMat);
+          crate.position.set(0, sy + 0.19, (sy - 1.05) * 0.6);
+          crate.castShadow = true;
+          g.add(crate);
+        }
+
+        this.scene.add(g);
+        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
       }
 
       _buildWallEmblemPlaques() {
@@ -1921,19 +2296,33 @@
         deck.receiveShadow = true;
         this.group.add(deck);
 
-        const mast = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.11, 0.15, 5.2, 12),
-          this.propMetalMat
-        );
-        mast.position.set(cx + 2.2, 2.84, cz - 2.2);
+        const mastGroup = new THREE.Group();
+        mastGroup.position.set(cx + 2.2, 0.24, cz - 2.2);
+
+        const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.1, 0.7), this.darkMetalMat);
+        basePlate.position.y = 0.05;
+        mastGroup.add(basePlate);
+
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.8, 12), this.steelMat);
+        mast.position.y = 2.5;
         mast.castShadow = true;
-        this.group.add(mast);
+        mastGroup.add(mast);
+
+        const crossArm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.08), this.steelMat);
+        crossArm.position.y = 4.3;
+        mastGroup.add(crossArm);
+
+        const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.46, 0.28), this.wallMat);
+        sensorBox.position.set(0, 2.4, 0.18);
+        mastGroup.add(sensorBox);
+
+        this.group.add(mastGroup);
 
         this.colliders.push({
-          minX: cx + 2.0,
-          maxX: cx + 2.4,
-          minZ: cz - 2.4,
-          maxZ: cz - 2.0
+          minX: cx + 1.85,
+          maxX: cx + 2.55,
+          minZ: cz - 2.55,
+          maxZ: cz - 1.85
         });
       }
 
