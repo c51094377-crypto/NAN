@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>POLAR OBSERVER — A.N.A.P.O.E. | N-04 Observation Station</title>
-  <link rel="stylesheet" href="./styles/main.css" />
+  <title>POLAR OBSERVER — A.N.A.P.O.E. | N-04 Observation Station (Phase 1)</title>
   <script type="importmap">
     {
       "imports": {
@@ -13,30 +12,305 @@
       }
     }
   </script>
+  <style>
+    :root {
+      --bg-panel: rgba(14, 21, 29, 0.78);
+      --border-panel: rgba(148, 184, 212, 0.28);
+      --text-main: #e8eff5;
+      --text-muted: #9bb0c1;
+      --accent: #58b4e6;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body,
+    #app {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b1117;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      touch-action: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-panel {
+      position: fixed;
+      z-index: 10;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      pointer-events: auto;
+    }
+
+    #hud-top-left {
+      top: calc(12px + var(--safe-top));
+      left: calc(12px + var(--safe-left));
+      max-width: min(340px, calc(100vw - 160px));
+    }
+
+    .org-tag {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .station-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .clock-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      margin-top: 4px;
+      color: #d6e6f2;
+    }
+
+    .location-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    #hud-top-right {
+      top: calc(12px + var(--safe-top));
+      right: calc(12px + var(--safe-right));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .phase-badge {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--accent);
+    }
+
+    .hud-btn {
+      background: rgba(88, 180, 230, 0.16);
+      border: 1px solid rgba(88, 180, 230, 0.45);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .hud-btn:active {
+      background: rgba(88, 180, 230, 0.35);
+    }
+
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .prompt-banner {
+      position: fixed;
+      top: calc(50% + 28px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: rgba(10, 17, 24, 0.88);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #help-panel {
+      top: calc(74px + var(--safe-top));
+      right: calc(12px + var(--safe-right));
+      width: min(320px, calc(100vw - 24px));
+      z-index: 20;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    #help-panel h2 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    #help-panel ul {
+      padding-left: 16px;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: calc(24px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(14, 23, 33, 0.92);
+      border: 1px solid var(--border-panel);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #touch-controls {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .stick-zone {
+      position: fixed;
+      left: calc(20px + var(--safe-left));
+      bottom: calc(24px + var(--safe-bottom));
+      width: 150px;
+      height: 150px;
+      pointer-events: auto;
+    }
+
+    .stick-base {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      margin: 13px;
+      border-radius: 50%;
+      background: rgba(15, 25, 36, 0.45);
+      border: 1.5px solid rgba(180, 215, 240, 0.35);
+    }
+
+    .stick-thumb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 50%;
+      background: rgba(88, 180, 230, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      transform: translate(0px, 0px);
+    }
+
+    .look-zone {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 58vw;
+      height: 78vh;
+      pointer-events: auto;
+    }
+
+    .action-buttons {
+      position: fixed;
+      right: calc(22px + var(--safe-right));
+      bottom: calc(28px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      min-width: 112px;
+      height: 52px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(18, 29, 41, 0.68);
+      backdrop-filter: blur(6px);
+    }
+
+    .touch-btn.primary {
+      background: rgba(44, 134, 186, 0.82);
+      border-color: rgba(135, 209, 250, 0.8);
+    }
+
+    .touch-btn.secondary.active {
+      background: rgba(214, 152, 56, 0.85);
+    }
+
+    @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+      #touch-controls {
+        opacity: 0.25;
+      }
+      #touch-controls:hover {
+        opacity: 0.75;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="app">
     <canvas id="scene-canvas"></canvas>
 
-    <!-- HUD: 左上（基地・時刻・現在地） -->
     <header id="hud-top-left" class="hud-panel">
       <div class="org-tag">ATLANTIS NAVY // A.N.A.P.O.E.</div>
       <div id="station-name" class="station-title">N-04 OBSERVATION STATION</div>
-      <div id="sim-clock" class="clock-text">DAY 001 | 06:00:00</div>
+      <div id="sim-clock" class="clock-text">DAY 001 | 06:30:00</div>
       <div id="location-indicator" class="location-text">現在地: 屋外 (NORDIS CONTINENT)</div>
     </header>
 
-    <!-- HUD: 右上（Phase表示・操作ヘルプ切替） -->
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">BUILD: PHASE 1 (CORE WALKTHROUGH)</div>
+      <div class="phase-badge">BUILD: PHASE 1 (SINGLE-FILE)</div>
       <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
     </aside>
 
-    <!-- 中央レティクル & インタラクトプロンプト -->
     <div id="crosshair" aria-hidden="true"></div>
     <div id="interact-prompt" class="prompt-banner hidden"></div>
 
-    <!-- PC操作ガイド -->
     <section id="help-panel" class="hud-panel hidden">
       <h2>操作ガイド (PC / iPad)</h2>
       <ul>
@@ -48,10 +322,8 @@
       </ul>
     </section>
 
-    <!-- ステータス通知トースト -->
     <div id="toast-container"></div>
 
-    <!-- iPad / タッチコントロール -->
     <div id="touch-controls" class="touch-only">
       <div id="stick-zone" class="stick-zone" aria-label="移動スティック">
         <div id="stick-base" class="stick-base">
@@ -68,6 +340,977 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    class EventBus {
+      constructor() {
+        this.listeners = new Map();
+      }
+      on(event, callback) {
+        if (!this.listeners.has(event)) this.listeners.set(event, new Set());
+        this.listeners.get(event).add(callback);
+        return () => this.off(event, callback);
+      }
+      off(event, callback) {
+        const set = this.listeners.get(event);
+        if (set) set.delete(callback);
+      }
+      emit(event, payload) {
+        const set = this.listeners.get(event);
+        if (!set) return;
+        for (const cb of set) cb(payload);
+      }
+    }
+
+    class ModelLoader {
+      constructor() {
+        this.loader = new GLTFLoader();
+        this.cache = new Map();
+      }
+      async loadGLTF(url) {
+        if (this.cache.has(url)) return this.cache.get(url).clone();
+        return new Promise((resolve, reject) => {
+          this.loader.load(
+            url,
+            (gltf) => {
+              this.cache.set(url, gltf.scene);
+              resolve(gltf.scene.clone());
+            },
+            undefined,
+            (err) => reject(err)
+          );
+        });
+      }
+    }
+
+    class InputManager {
+      constructor(canvas, eventBus) {
+        this.canvas = canvas;
+        this.eventBus = eventBus;
+
+        this.keys = new Set();
+        this.moveVector = { x: 0, y: 0 };
+        this.lookDelta = { x: 0, y: 0 };
+        this.touchSprint = false;
+        this.isPointerLocked = false;
+
+        this._stickPointerId = null;
+        this._stickOrigin = { x: 0, y: 0 };
+        this._stickMaxRadius = 42;
+
+        this._lookPointerId = null;
+        this._lastLookPos = { x: 0, y: 0 };
+
+        this._bindEvents();
+      }
+
+      _bindEvents() {
+        window.addEventListener('keydown', (e) => {
+          if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+            e.preventDefault();
+          }
+          const isFirstPress = !this.keys.has(e.code);
+          this.keys.add(e.code);
+
+          if (isFirstPress) {
+            if (e.code === 'KeyE') this.eventBus.emit('input:interact');
+            else if (e.code === 'Tab') this.eventBus.emit('ui:toggleTerminal');
+            else if (e.code === 'KeyI') this.eventBus.emit('ui:toggleInventory');
+            else if (e.code === 'Escape') this.eventBus.emit('ui:escape');
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          this.keys.delete(e.code);
+        });
+
+        window.addEventListener('blur', () => {
+          this.keys.clear();
+          this._resetStick();
+          this._lookPointerId = null;
+        });
+
+        document.addEventListener('pointerlockchange', () => {
+          this.isPointerLocked = document.pointerLockElement === this.canvas;
+        });
+
+        this.canvas.addEventListener('click', () => {
+          if (!this.isPointerLocked && this.canvas.requestPointerLock) {
+            try {
+              this.canvas.requestPointerLock();
+            } catch (_) {}
+          }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (this.isPointerLocked) {
+            this.lookDelta.x += e.movementX || 0;
+            this.lookDelta.y += e.movementY || 0;
+          }
+        });
+
+        const stickZone = document.getElementById('stick-zone');
+        const stickThumb = document.getElementById('stick-thumb');
+        if (stickZone && stickThumb) {
+          stickZone.addEventListener('pointerdown', (e) => {
+            if (this._stickPointerId !== null) return;
+            this._stickPointerId = e.pointerId;
+            stickZone.setPointerCapture(e.pointerId);
+            const rect = stickZone.getBoundingClientRect();
+            this._stickOrigin = {
+              x: rect.left + rect.width * 0.5,
+              y: rect.top + rect.height * 0.5
+            };
+            this._updateStick(e.clientX, e.clientY, stickThumb);
+          });
+
+          stickZone.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== this._stickPointerId) return;
+            this._updateStick(e.clientX, e.clientY, stickThumb);
+          });
+
+          const endStick = (e) => {
+            if (e.pointerId === this._stickPointerId) {
+              this._resetStick(stickThumb);
+            }
+          };
+          stickZone.addEventListener('pointerup', endStick);
+          stickZone.addEventListener('pointercancel', endStick);
+        }
+
+        const lookZone = document.getElementById('look-zone');
+        if (lookZone) {
+          lookZone.addEventListener('pointerdown', (e) => {
+            if (this._lookPointerId !== null) return;
+            this._lookPointerId = e.pointerId;
+            this._lastLookPos = { x: e.clientX, y: e.clientY };
+          });
+
+          lookZone.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== this._lookPointerId) return;
+            const dx = e.clientX - this._lastLookPos.x;
+            const dy = e.clientY - this._lastLookPos.y;
+            this._lastLookPos = { x: e.clientX, y: e.clientY };
+            this.lookDelta.x += dx * 1.45;
+            this.lookDelta.y += dy * 1.45;
+          });
+
+          const endLook = (e) => {
+            if (e.pointerId === this._lookPointerId) {
+              this._lookPointerId = null;
+            }
+          };
+          lookZone.addEventListener('pointerup', endLook);
+          lookZone.addEventListener('pointercancel', endLook);
+        }
+
+        const interactBtn = document.getElementById('btn-interact-touch');
+        if (interactBtn) {
+          interactBtn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            this.eventBus.emit('input:interact');
+          });
+        }
+
+        const sprintBtn = document.getElementById('btn-sprint-touch');
+        if (sprintBtn) {
+          sprintBtn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            this.touchSprint = !this.touchSprint;
+            sprintBtn.classList.toggle('active', this.touchSprint);
+          });
+        }
+      }
+
+      _updateStick(clientX, clientY, thumbEl) {
+        let dx = clientX - this._stickOrigin.x;
+        let dy = clientY - this._stickOrigin.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > this._stickMaxRadius) {
+          const ratio = this._stickMaxRadius / dist;
+          dx *= ratio;
+          dy *= ratio;
+        }
+        thumbEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        this.moveVector.x = dx / this._stickMaxRadius;
+        this.moveVector.y = dy / this._stickMaxRadius;
+      }
+
+      _resetStick(thumbEl = document.getElementById('stick-thumb')) {
+        this._stickPointerId = null;
+        this.moveVector.x = 0;
+        this.moveVector.y = 0;
+        if (thumbEl) thumbEl.style.transform = 'translate(0px, 0px)';
+      }
+
+      getMovementInput() {
+        let forward = this.moveVector.y;
+        let right = this.moveVector.x;
+
+        if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) forward -= 1;
+        if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) forward += 1;
+        if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) right -= 1;
+        if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) right += 1;
+
+        const len = Math.hypot(right, forward);
+        if (len > 1) {
+          right /= len;
+          forward /= len;
+        }
+
+        const isSprinting =
+          this.touchSprint ||
+          this.keys.has('ShiftLeft') ||
+          this.keys.has('ShiftRight');
+
+        return { right, forward, isSprinting };
+      }
+
+      consumeLookDelta() {
+        const out = { x: this.lookDelta.x, y: this.lookDelta.y };
+        this.lookDelta.x = 0;
+        this.lookDelta.y = 0;
+        return out;
+      }
+    }
+
+    class FirstPersonController {
+      constructor(camera, inputManager, collisionSystem) {
+        this.camera = camera;
+        this.input = inputManager;
+        this.collision = collisionSystem;
+
+        this.eyeHeight = 1.68;
+        this.radius = 0.42;
+        this.walkSpeed = 4.2;
+        this.sprintSpeed = 7.4;
+        this.lookSensitivity = 0.0022;
+
+        this.yaw = Math.PI;
+        this.pitch = 0;
+        this.bobTimer = 0;
+        this.position = new THREE.Vector3(0, this.eyeHeight, 26);
+        this._syncCamera();
+      }
+
+      update(dt) {
+        const look = this.input.consumeLookDelta();
+        this.yaw -= look.x * this.lookSensitivity;
+        this.pitch -= look.y * this.lookSensitivity;
+        const maxPitch = Math.PI * 0.46;
+        this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch));
+
+        const { right, forward, isSprinting } = this.input.getMovementInput();
+        const speed = isSprinting ? this.sprintSpeed : this.walkSpeed;
+
+        const forwardVec = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+        const rightVec = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+
+        const moveDir = new THREE.Vector3();
+        moveDir.addScaledVector(forwardVec, -forward);
+        moveDir.addScaledVector(rightVec, right);
+
+        const horizontalSpeed = moveDir.length();
+        if (horizontalSpeed > 0.001) {
+          moveDir.normalize();
+          const step = speed * dt;
+
+          const nextX = this.position.x + moveDir.x * step;
+          if (!this.collision.collidesCircle(nextX, this.position.z, this.radius)) {
+            this.position.x = nextX;
+          }
+
+          const nextZ = this.position.z + moveDir.z * step;
+          if (!this.collision.collidesCircle(this.position.x, nextZ, this.radius)) {
+            this.position.z = nextZ;
+          }
+
+          this.bobTimer += dt * (isSprinting ? 13 : 9);
+        } else {
+          this.bobTimer = 0;
+        }
+
+        const groundY = this.collision.getGroundHeight(this.position.x, this.position.z);
+        const bobOffset = horizontalSpeed > 0.001 ? Math.sin(this.bobTimer) * 0.035 : 0;
+        this.position.y = groundY + this.eyeHeight + bobOffset;
+
+        this._syncCamera();
+      }
+
+      _syncCamera() {
+        this.camera.position.copy(this.position);
+        const euler = new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ');
+        this.camera.quaternion.setFromEuler(euler);
+      }
+
+      getForwardRay() {
+        const origin = this.camera.position.clone();
+        const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
+        return { origin, dir };
+      }
+    }
+
+    class TimeSystem {
+      constructor(eventBus, options = {}) {
+        this.eventBus = eventBus;
+        this.day = options.day ?? 1;
+        this.secondsOfDay = options.secondsOfDay ?? 6 * 3600 + 30 * 60;
+        this.timeScale = options.timeScale ?? 60;
+        this._uiAccumulator = 0;
+      }
+
+      update(dt) {
+        this.secondsOfDay += dt * this.timeScale;
+        while (this.secondsOfDay >= 86400) {
+          this.secondsOfDay -= 86400;
+          this.day += 1;
+        }
+
+        this._uiAccumulator += dt;
+        if (this._uiAccumulator >= 0.25) {
+          this._uiAccumulator = 0;
+          this.eventBus.emit('time:tick', this.getSnapshot());
+        }
+      }
+
+      getSnapshot() {
+        const totalSec = Math.floor(this.secondsOfDay);
+        const hours = Math.floor(totalSec / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        const dayStr = `DAY ${String(this.day).padStart(3, '0')}`;
+        const timeStr = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        return {
+          day: this.day,
+          secondsOfDay: this.secondsOfDay,
+          normalizedDay: this.secondsOfDay / 86400,
+          formatted: `${dayStr} | ${timeStr}`
+        };
+      }
+    }
+
+    class EnvironmentSystem {
+      constructor(scene) {
+        this.scene = scene;
+        this.skyColorDay = new THREE.Color(0x9fc5e0);
+        this.skyColorTwilight = new THREE.Color(0x3c526b);
+        this.skyColorNight = new THREE.Color(0x0b1420);
+
+        this.hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x6f8294, 1.05);
+        this.scene.add(this.hemiLight);
+
+        this.sunLight = new THREE.DirectionalLight(0xfff4e0, 1.8);
+        this.sunLight.position.set(60, 80, 40);
+        this.sunLight.castShadow = true;
+        this.sunLight.shadow.mapSize.set(2048, 2048);
+        this.sunLight.shadow.camera.near = 10;
+        this.sunLight.shadow.camera.far = 260;
+        const d = 75;
+        this.sunLight.shadow.camera.left = -d;
+        this.sunLight.shadow.camera.right = d;
+        this.sunLight.shadow.camera.top = d;
+        this.sunLight.shadow.camera.bottom = -d;
+        this.scene.add(this.sunLight);
+
+        this.fog = new THREE.FogExp2(0x9fc5e0, 0.0042);
+        this.scene.fog = this.fog;
+        this.scene.background = this.skyColorDay.clone();
+
+        this._buildTerrain();
+      }
+
+      _buildTerrain() {
+        const size = 600;
+        const segments = 120;
+        const geo = new THREE.PlaneGeometry(size, size, segments, segments);
+        geo.rotateX(-Math.PI / 2);
+
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const z = pos.getZ(i);
+          const distFromCenter = Math.hypot(x, z);
+          const flattenMask = THREE.MathUtils.smoothstep(distFromCenter, 28, 85);
+          const wave1 = Math.sin(x * 0.025) * Math.cos(z * 0.025) * 4.5;
+          const wave2 = Math.sin(x * 0.07 + 1.2) * Math.sin(z * 0.06) * 1.4;
+          const ridge = Math.max(0, distFromCenter - 110) * 0.14 * (0.6 + 0.4 * Math.sin(x * 0.02));
+          pos.setY(i, (wave1 + wave2 + ridge) * flattenMask);
+        }
+        geo.computeVertexNormals();
+
+        const snowMat = new THREE.MeshStandardMaterial({
+          color: 0xeaf3fa,
+          roughness: 0.88,
+          metalness: 0.02
+        });
+
+        const terrain = new THREE.Mesh(geo, snowMat);
+        terrain.receiveShadow = true;
+        this.scene.add(terrain);
+      }
+
+      updateByTime(normalizedDay) {
+        const sunAngle = (normalizedDay - 0.25) * Math.PI * 2;
+        const radius = 110;
+        this.sunLight.position.set(
+          Math.cos(sunAngle) * radius,
+          Math.sin(sunAngle) * radius,
+          35
+        );
+
+        const elevation = Math.sin(sunAngle);
+        const dayFactor = THREE.MathUtils.clamp((elevation + 0.15) / 0.65, 0, 1);
+        const twilightFactor = 1 - Math.abs(elevation) / 0.35;
+        const clampTwilight = THREE.MathUtils.clamp(twilightFactor, 0, 1);
+
+        const skyCol = this.skyColorNight.clone().lerp(this.skyColorDay, dayFactor);
+        skyCol.lerp(this.skyColorTwilight, clampTwilight * 0.45);
+
+        this.scene.background.copy(skyCol);
+        this.fog.color.copy(skyCol);
+
+        this.sunLight.intensity = THREE.MathUtils.lerp(0.08, 1.9, dayFactor);
+        this.hemiLight.intensity = THREE.MathUtils.lerp(0.22, 1.1, dayFactor);
+      }
+    }
+
+    class DoorSystem {
+      constructor(scene, eventBus) {
+        this.scene = scene;
+        this.eventBus = eventBus;
+        this.doors = [];
+      }
+
+      createDoor({
+        id,
+        label,
+        width = 1.2,
+        height = 2.15,
+        thickness = 0.1,
+        position,
+        rotationY = 0,
+        isOpen = false
+      }) {
+        const pivot = new THREE.Group();
+        pivot.position.set(position.x, position.y, position.z);
+        pivot.rotation.y = rotationY;
+
+        const doorMat = new THREE.MeshStandardMaterial({
+          color: 0x5c7285,
+          roughness: 0.45,
+          metalness: 0.55
+        });
+
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(width, height, thickness), doorMat);
+        panel.position.set(width * 0.5, height * 0.5, 0);
+        panel.castShadow = true;
+        panel.receiveShadow = true;
+        panel.userData.doorId = id;
+        pivot.add(panel);
+
+        const handleMat = new THREE.MeshStandardMaterial({
+          color: 0xd98a2b,
+          roughness: 0.35,
+          metalness: 0.7
+        });
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, thickness + 0.06), handleMat);
+        handle.position.set(width - 0.16, 1.05, 0);
+        handle.userData.doorId = id;
+        pivot.add(handle);
+
+        this.scene.add(pivot);
+
+        const openAngle = -Math.PI * 0.48;
+        const doorEntry = {
+          id,
+          label,
+          pivot,
+          panel,
+          isOpen,
+          baseRotationY: rotationY,
+          currentAngle: isOpen ? openAngle : 0,
+          targetAngle: isOpen ? openAngle : 0
+        };
+        pivot.rotation.y = rotationY + doorEntry.currentAngle;
+        this.doors.push(doorEntry);
+        return doorEntry;
+      }
+
+      toggleDoor(doorId) {
+        const door = this.doors.find((d) => d.id === doorId);
+        if (!door) return null;
+        door.isOpen = !door.isOpen;
+        door.targetAngle = door.isOpen ? -Math.PI * 0.48 : 0;
+        this.eventBus.emit('door:toggled', {
+          id: door.id,
+          label: door.label,
+          isOpen: door.isOpen
+        });
+        return door;
+      }
+
+      update(dt) {
+        const speed = 7.5;
+        for (const door of this.doors) {
+          const diff = door.targetAngle - door.currentAngle;
+          if (Math.abs(diff) > 0.001) {
+            door.currentAngle += diff * Math.min(1, speed * dt);
+            door.pivot.rotation.y = door.baseRotationY + door.currentAngle;
+          }
+        }
+      }
+
+      findInteractable(origin, direction, maxDistance = 3.0) {
+        const raycaster = new THREE.Raycaster(origin, direction, 0.1, maxDistance);
+        const meshes = this.doors.filter((d) => !d.isOpen).map((d) => d.panel);
+        const hits = raycaster.intersectObjects(meshes, false);
+        if (hits.length > 0) {
+          const doorId = hits[0].object.userData.doorId;
+          const door = this.doors.find((d) => d.id === doorId);
+          if (door) {
+            return {
+              type: 'door',
+              id: door.id,
+              prompt: `[E] ${door.label} を開ける`,
+              action: () => this.toggleDoor(door.id)
+            };
+          }
+        }
+
+        for (const door of this.doors) {
+          if (!door.isOpen) continue;
+          const pivotPos = door.pivot.position;
+          if (origin.distanceTo(pivotPos) <= maxDistance) {
+            const toDoor = pivotPos.clone().sub(origin).normalize();
+            if (direction.dot(toDoor) > 0.72) {
+              return {
+                type: 'door',
+                id: door.id,
+                prompt: `[E] ${door.label} を閉める`,
+                action: () => this.toggleDoor(door.id)
+              };
+            }
+          }
+        }
+        return null;
+      }
+    }
+
+    class StationBuilder {
+      constructor(scene, doorSystem) {
+        this.scene = scene;
+        this.doorSystem = doorSystem;
+        this.colliders = [];
+        this.zones = [];
+
+        this.wallMat = new THREE.MeshStandardMaterial({
+          color: 0xd9e2ea,
+          roughness: 0.65,
+          metalness: 0.15
+        });
+        this.accentWallMat = new THREE.MeshStandardMaterial({
+          color: 0x3a556e,
+          roughness: 0.5,
+          metalness: 0.35
+        });
+        this.floorMat = new THREE.MeshStandardMaterial({
+          color: 0x434d56,
+          roughness: 0.75,
+          metalness: 0.2
+        });
+      }
+
+      buildN04Station() {
+        this.group = new THREE.Group();
+        this.scene.add(this.group);
+
+        const basePlatform = new THREE.Mesh(new THREE.BoxGeometry(54, 0.4, 34), this.floorMat);
+        basePlatform.position.set(0, -0.2, 0);
+        basePlatform.receiveShadow = true;
+        this.group.add(basePlatform);
+
+        // 北側4室: 1.管理室 / 2.気象観測室 / 3.研究室 / 4.通信室
+        this._createRoom({
+          name: '管理室 (Administration)',
+          x: -18, z: -8, w: 8, d: 8, h: 3.2,
+          doorOffset: { x: 0, z: 4, rotY: 0, label: '管理室ドア' }
+        });
+        this._createRoom({
+          name: '気象観測室 (Meteorology)',
+          x: -9, z: -8, w: 8, d: 8, h: 3.2,
+          doorOffset: { x: 0, z: 4, rotY: 0, label: '気象観測室ドア' }
+        });
+        this._createRoom({
+          name: '研究室 (Research Lab)',
+          x: 0, z: -8, w: 9, d: 8, h: 3.2,
+          doorOffset: { x: 0, z: 4, rotY: 0, label: '研究室ドア' }
+        });
+        this._createRoom({
+          name: '通信室 (Communications)',
+          x: 9.5, z: -8, w: 8, d: 8, h: 3.2,
+          doorOffset: { x: 0, z: 4, rotY: 0, label: '通信室ドア' }
+        });
+
+        // 南側4室: 5.発電室 / 6.機械室 / 7.居住区 / 8.食堂
+        this._createRoom({
+          name: '発電室 (Power Plant)',
+          x: -18, z: 8, w: 8, d: 8, h: 3.4,
+          doorOffset: { x: 0, z: -4, rotY: Math.PI, label: '発電室ドア' }
+        });
+        this._createRoom({
+          name: '機械室 (Mechanical)',
+          x: -9, z: 8, w: 8, d: 8, h: 3.4,
+          doorOffset: { x: 0, z: -4, rotY: Math.PI, label: '機械室ドア' }
+        });
+        this._createRoom({
+          name: '居住区 (Quarters)',
+          x: 0, z: 8, w: 9, d: 8, h: 3.0,
+          doorOffset: { x: 0, z: -4, rotY: Math.PI, label: '居住区ドア' }
+        });
+        this._createRoom({
+          name: '食堂 (Mess Hall)',
+          x: 9.5, z: 8, w: 8, d: 8, h: 3.0,
+          doorOffset: { x: 0, z: -4, rotY: Math.PI, label: '食堂ドア' }
+        });
+
+        // 西側: 9.倉庫
+        this._createRoom({
+          name: '倉庫 (Storage)',
+          x: -24, z: 0, w: 6, d: 8, h: 3.2,
+          doorOffset: { x: 3, z: 0, rotY: -Math.PI / 2, label: '倉庫ドア' }
+        });
+
+        // 東側: 10.整備格納庫
+        this._createRoom({
+          name: '整備格納庫 (Hangar)',
+          x: 19, z: 8, w: 10, d: 10, h: 4.2,
+          doorOffset: { x: -5, z: 0, rotY: Math.PI / 2, label: '整備格納庫ドア' }
+        });
+
+        // 北東: 11.屋外観測所
+        this._buildOutdoorObservationDeck(18, -16);
+        this._addInteriorLights();
+
+        return { colliders: this.colliders, zones: this.zones };
+      }
+
+      _createRoom({ name, x, z, w, d, h, doorOffset }) {
+        const wallThick = 0.25;
+        const doorWidth = 1.3;
+        const doorHeight = 2.2;
+
+        this.zones.push({
+          name,
+          minX: x - w / 2,
+          maxX: x + w / 2,
+          minZ: z - d / 2,
+          maxZ: z + d / 2
+        });
+
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.15, d), this.floorMat);
+        floor.position.set(x, 0.075, z);
+        floor.receiveShadow = true;
+        this.group.add(floor);
+
+        const ceiling = new THREE.Mesh(new THREE.BoxGeometry(w, 0.15, d), this.accentWallMat);
+        ceiling.position.set(x, h, z);
+        this.group.add(ceiling);
+
+        const sides = [
+          { cx: x, cz: z - d / 2, len: w, rotY: 0 },
+          { cx: x, cz: z + d / 2, len: w, rotY: 0 },
+          { cx: x - w / 2, cz: z, len: d, rotY: Math.PI / 2 },
+          { cx: x + w / 2, cz: z, len: d, rotY: Math.PI / 2 }
+        ];
+
+        const doorWorldX = x + doorOffset.x;
+        const doorWorldZ = z + doorOffset.z;
+
+        for (const side of sides) {
+          const isDoorWall =
+            Math.abs(side.cx - doorWorldX) < 0.6 && Math.abs(side.cz - doorWorldZ) < 0.6;
+
+          if (!isDoorWall) {
+            this._addWallSegment(side.cx, side.cz, side.len, h, wallThick, side.rotY);
+          } else {
+            const isHorizontal = Math.abs(Math.cos(side.rotY)) > 0.5;
+            const sideLen = (side.len - doorWidth) * 0.5;
+
+            if (isHorizontal) {
+              this._addWallSegment(side.cx - (doorWidth * 0.5 + sideLen * 0.5), side.cz, sideLen, h, wallThick, 0);
+              this._addWallSegment(side.cx + (doorWidth * 0.5 + sideLen * 0.5), side.cz, sideLen, h, wallThick, 0);
+              const lintel = new THREE.Mesh(
+                new THREE.BoxGeometry(doorWidth, h - doorHeight, wallThick),
+                this.wallMat
+              );
+              lintel.position.set(doorWorldX, doorHeight + (h - doorHeight) * 0.5, side.cz);
+              this.group.add(lintel);
+            } else {
+              this._addWallSegment(side.cx, side.cz - (doorWidth * 0.5 + sideLen * 0.5), sideLen, h, wallThick, Math.PI / 2);
+              this._addWallSegment(side.cx, side.cz + (doorWidth * 0.5 + sideLen * 0.5), sideLen, h, wallThick, Math.PI / 2);
+              const lintel = new THREE.Mesh(
+                new THREE.BoxGeometry(wallThick, h - doorHeight, doorWidth),
+                this.wallMat
+              );
+              lintel.position.set(side.cx, doorHeight + (h - doorHeight) * 0.5, doorWorldZ);
+              this.group.add(lintel);
+            }
+
+            const hingeX = isHorizontal ? doorWorldX - doorWidth * 0.5 : doorWorldX;
+            const hingeZ = isHorizontal ? doorWorldZ : doorWorldZ - doorWidth * 0.5;
+            this.doorSystem.createDoor({
+              id: `door_${name}`,
+              label: doorOffset.label,
+              width: doorWidth - 0.08,
+              height: doorHeight,
+              position: { x: hingeX, y: 0.15, z: hingeZ },
+              rotationY: doorOffset.rotY ?? side.rotY,
+              isOpen: false
+            });
+          }
+        }
+      }
+
+      _addWallSegment(cx, cz, length, height, thickness, rotY) {
+        if (length <= 0.05) return;
+        const isHorizontal = Math.abs(Math.cos(rotY)) > 0.5;
+        const geoW = isHorizontal ? length : thickness;
+        const geoD = isHorizontal ? thickness : length;
+
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(geoW, height, geoD), this.wallMat);
+        mesh.position.set(cx, height * 0.5, cz);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        this.group.add(mesh);
+
+        this.colliders.push({
+          minX: cx - geoW * 0.5,
+          maxX: cx + geoW * 0.5,
+          minZ: cz - geoD * 0.5,
+          maxZ: cz + geoD * 0.5
+        });
+      }
+
+      _buildOutdoorObservationDeck(cx, cz) {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.3, 7), this.accentWallMat);
+        deck.position.set(cx, 0.15, cz);
+        deck.receiveShadow = true;
+        this.group.add(deck);
+
+        const mast = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.16, 5.2, 12),
+          new THREE.MeshStandardMaterial({ color: 0xc5d1db, metalness: 0.7, roughness: 0.3 })
+        );
+        mast.position.set(cx + 2.2, 2.7, cz - 2.2);
+        mast.castShadow = true;
+        this.group.add(mast);
+
+        this.colliders.push({
+          minX: cx + 2.0,
+          maxX: cx + 2.4,
+          minZ: cz - 2.4,
+          maxZ: cz - 2.0
+        });
+      }
+
+      _addInteriorLights() {
+        const lightPositions = [
+          [-18, 2.7, -8], [-9, 2.7, -8], [0, 2.7, -8], [9.5, 2.7, -8],
+          [-18, 2.8, 8], [-9, 2.8, 8], [0, 2.6, 8], [9.5, 2.6, 8],
+          [19, 3.6, 8]
+        ];
+        for (const [lx, ly, lz] of lightPositions) {
+          const light = new THREE.PointLight(0xfff1d6, 12, 14, 1.6);
+          light.position.set(lx, ly, lz);
+          this.group.add(light);
+        }
+      }
+    }
+
+    class PolarObserverApp {
+      constructor() {
+        this.canvas = document.getElementById('scene-canvas');
+        this.eventBus = new EventBus();
+        this.modelLoader = new ModelLoader();
+
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(
+          70,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          450
+        );
+
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: this.canvas,
+          antialias: true,
+          powerPreference: 'high-performance'
+        });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.05;
+
+        this.clockEl = document.getElementById('sim-clock');
+        this.locationEl = document.getElementById('location-indicator');
+        this.promptEl = document.getElementById('interact-prompt');
+        this.helpPanelEl = document.getElementById('help-panel');
+        this.toastContainerEl = document.getElementById('toast-container');
+
+        this.currentInteractable = null;
+        this.lastClock = performance.now();
+
+        this._initSystems();
+        this._bindUI();
+        this._animate();
+      }
+
+      _initSystems() {
+        this.timeSystem = new TimeSystem(this.eventBus);
+        this.environment = new EnvironmentSystem(this.scene);
+        this.doorSystem = new DoorSystem(this.scene, this.eventBus);
+
+        const builder = new StationBuilder(this.scene, this.doorSystem);
+        const stationData = builder.buildN04Station();
+        this.colliders = stationData.colliders;
+        this.zones = stationData.zones;
+
+        const collisionSystem = {
+          collidesCircle: (x, z, radius) => this._checkCircleCollision(x, z, radius),
+          getGroundHeight: (x, z) => this._getGroundHeight(x, z)
+        };
+
+        this.inputManager = new InputManager(this.canvas, this.eventBus);
+        this.player = new FirstPersonController(this.camera, this.inputManager, collisionSystem);
+
+        this.eventBus.on('input:interact', () => {
+          if (this.currentInteractable && typeof this.currentInteractable.action === 'function') {
+            this.currentInteractable.action();
+          }
+        });
+
+        this.eventBus.on('door:toggled', ({ label, isOpen }) => {
+          this.showToast(`${label}: ${isOpen ? '開放' : '閉鎖'}`);
+        });
+
+        this.eventBus.on('ui:toggleTerminal', () => {
+          this.showToast('業務端末は Phase 4 で実装予定です');
+        });
+
+        this.eventBus.on('ui:toggleInventory', () => {
+          this.showToast('インベントリは Phase 6 で実装予定です');
+        });
+
+        this.eventBus.on('ui:escape', () => {
+          if (document.pointerLockElement) document.exitPointerLock();
+        });
+
+        this.eventBus.on('time:tick', (snap) => {
+          this.clockEl.textContent = snap.formatted;
+        });
+      }
+
+      _bindUI() {
+        const helpBtn = document.getElementById('btn-toggle-help');
+        if (helpBtn && this.helpPanelEl) {
+          helpBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.helpPanelEl.classList.toggle('hidden');
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        });
+      }
+
+      _checkCircleCollision(x, z, radius) {
+        for (const box of this.colliders) {
+          const closestX = Math.max(box.minX, Math.min(x, box.maxX));
+          const closestZ = Math.max(box.minZ, Math.min(z, box.maxZ));
+          const dx = x - closestX;
+          const dz = z - closestZ;
+          if (dx * dx + dz * dz < radius * radius) return true;
+        }
+        return false;
+      }
+
+      _getGroundHeight(x, z) {
+        if (Math.abs(x) <= 27 && Math.abs(z) <= 17) return 0.15;
+        return 0;
+      }
+
+      _updateLocationIndicator() {
+        const px = this.player.position.x;
+        const pz = this.player.position.z;
+
+        for (const zone of this.zones) {
+          if (px >= zone.minX && px <= zone.maxX && pz >= zone.minZ && pz <= zone.maxZ) {
+            this.locationEl.textContent = `現在地: ${zone.name}`;
+            return;
+          }
+        }
+
+        if (px >= 14.5 && px <= 21.5 && pz >= -19.5 && pz <= -12.5) {
+          this.locationEl.textContent = '現在地: 屋外観測所デッキ (Outdoor Deck)';
+          return;
+        }
+
+        this.locationEl.textContent = '現在地: 屋外 (Nordis Continent)';
+      }
+
+      _updateInteractionPrompt() {
+        const { origin, dir } = this.player.getForwardRay();
+        const target = this.doorSystem.findInteractable(origin, dir, 3.0);
+        this.currentInteractable = target;
+
+        if (target) {
+          this.promptEl.textContent = target.prompt;
+          this.promptEl.classList.remove('hidden');
+        } else {
+          this.promptEl.classList.add('hidden');
+        }
+      }
+
+      showToast(message) {
+        if (!this.toastContainerEl) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        this.toastContainerEl.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+
+      _animate() {
+        requestAnimationFrame(() => this._animate());
+
+        const now = performance.now();
+        const dt = Math.min((now - this.lastClock) / 1000, 0.05);
+        this.lastClock = now;
+
+        this.timeSystem.update(dt);
+        const snap = this.timeSystem.getSnapshot();
+        this.environment.updateByTime(snap.normalizedDay);
+
+        this.player.update(dt);
+        this.doorSystem.update(dt);
+
+        this._updateLocationIndicator();
+        this._updateInteractionPrompt();
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    new PolarObserverApp();
+  </script>
 </body>
 </html>
