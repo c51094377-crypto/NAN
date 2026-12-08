@@ -314,7 +314,7 @@
     </header>
 
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">BUILD: PHASE 1.6 (FLAG HOIST &amp; DOOR FIX)</div>
+      <div class="phase-badge">BUILD: PHASE 1.7 (DOOR HINGE FIX)</div>
       <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
     </aside>
 
@@ -355,9 +355,6 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    /**
-     * プロシージャルPBRテクスチャ＆A.N.A.P.O.E.徽章旗テクスチャ生成
-     */
     class TextureFactory {
       static createSnowBumpTexture() {
         const canvas = document.createElement('canvas');
@@ -374,7 +371,6 @@
         }
         ctx.putImageData(img, 0, 0);
 
-        // サストルギ（極地風紋）
         ctx.strokeStyle = 'rgba(255,255,255,0.18)';
         ctx.lineWidth = 3;
         for (let y = 12; y < 256; y += 24) {
@@ -963,9 +959,6 @@
       }
     }
 
-    /**
-     * 地面足跡システム（靴形状・歩幅配置・深さ変化・風化・最大数管理）
-     */
     class FootprintSystem {
       constructor(scene, getGroundHeight, isOutdoorSnow) {
         this.scene = scene;
@@ -1085,9 +1078,6 @@
       }
     }
 
-    /**
-     * 雪かき・除雪エリアシステム
-     */
     class SnowShovelSystem {
       constructor(scene, eventBus, colliders) {
         this.scene = scene;
@@ -1252,9 +1242,6 @@
       }
     }
 
-    /**
-     * 環境システム（地形・山岳/氷塊・A.N.A.P.O.E.フラッグポールの掲揚/降下・風揺れ）
-     */
     class EnvironmentSystem {
       constructor(scene, eventBus, flagTexture, snowBumpTex, colliders) {
         this.scene = scene;
@@ -1287,9 +1274,8 @@
         this.scene.fog = this.fog;
         this.scene.background = this.skyColorDay.clone();
 
-        // 旗の掲揚状態（true: 掲揚, false: 降下）
         this.isFlagRaised = true;
-        this.flagHoistLevel = 1.0; // 0.0(降下) 〜 1.0(掲揚)
+        this.flagHoistLevel = 1.0;
         this.flagMinY = 1.45;
         this.flagMaxY = 7.65;
 
@@ -1353,7 +1339,6 @@
         base.receiveShadow = true;
         poleGroup.add(base);
 
-        // 掲揚・降下操作用のクリート（ロープ留め具）
         const cleat = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.12), poleMat);
         cleat.position.set(0, 1.15, 0.1);
         poleGroup.add(cleat);
@@ -1476,7 +1461,6 @@
         this.sunLight.intensity = THREE.MathUtils.lerp(0.08, 1.9, dayFactor);
         this.hemiLight.intensity = THREE.MathUtils.lerp(0.22, 1.1, dayFactor);
 
-        // 旗の掲揚・降下アニメーション
         const targetHoist = this.isFlagRaised ? 1.0 : 0.0;
         this.flagHoistLevel += (targetHoist - this.flagHoistLevel) * Math.min(1, dt * 3.2);
 
@@ -1488,7 +1472,6 @@
           );
         }
 
-        // 旗の風揺れアニメーション（掲揚度が高いほど大きく波打つ）
         if (this.flagGeo && this._flagBasePos) {
           const pos = this.flagGeo.attributes.position;
           const base = this._flagBasePos;
@@ -1518,9 +1501,9 @@
       createDoor({
         id,
         label,
-        width = 1.2,
-        height = 2.15,
-        thickness = 0.1,
+        width = 1.24,
+        height = 2.2,
+        thickness = 0.09,
         position,
         rotationY = 0,
         openSign = -1,
@@ -1748,7 +1731,6 @@
           doorSide: 'west', doorLabel: '整備格納庫ドア'
         });
 
-        // 北東: 11.屋外観測所
         this._buildOutdoorObservationDeck(18, -16);
         this._buildInteriorProps();
         this._buildWallEmblemPlaques();
@@ -1804,15 +1786,17 @@
               lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
               this.group.add(lintel);
 
-              const hingeX = side.cx - doorWidth * 0.5;
-              const hingeZ = side.cz;
-              const doorRotY = side.key === 'south' ? 0 : Math.PI;
-              const openSign = side.key === 'south' ? -1 : 1;
+              // south壁: rotY = 0 (+Xが東)、north壁: rotY = PI (+Xが西)
+              const isSouth = side.key === 'south';
+              const hingeX = isSouth ? side.cx - doorWidth * 0.5 : side.cx + doorWidth * 0.5;
+              const hingeZ = side.cz + (isSouth ? 0.14 : -0.14);
+              const doorRotY = isSouth ? 0 : Math.PI;
+              const openSign = -1;
 
               this.doorSystem.createDoor({
                 id: `door_${name}`,
                 label: doorLabel,
-                width: doorWidth - 0.08,
+                width: doorWidth - 0.04,
                 height: doorHeight,
                 position: { x: hingeX, y: floorTopY, z: hingeZ },
                 rotationY: doorRotY,
@@ -1829,17 +1813,17 @@
               lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
               this.group.add(lintel);
 
-              // 左側(西側)部屋・倉庫の東壁(side.key === 'east')は rotY = 0 に配置し、+X方向へパネルを伸ばして開口部に正確に収める
+              // east壁: rotY = -PI/2 (+Xが北)、west壁: rotY = +PI/2 (+Xが南)
               const isEast = side.key === 'east';
-              const hingeX = side.cx;
-              const hingeZ = isEast ? side.cz - doorWidth * 0.5 : side.cz + doorWidth * 0.5;
-              const doorRotY = isEast ? 0 : Math.PI;
-              const openSign = isEast ? -1 : 1;
+              const hingeX = side.cx + (isEast ? 0.14 : -0.14);
+              const hingeZ = isEast ? side.cz + doorWidth * 0.5 : side.cz - doorWidth * 0.5;
+              const doorRotY = isEast ? -Math.PI * 0.5 : Math.PI * 0.5;
+              const openSign = -1;
 
               this.doorSystem.createDoor({
                 id: `door_${name}`,
                 label: doorLabel,
-                width: doorWidth - 0.08,
+                width: doorWidth - 0.04,
                 height: doorHeight,
                 position: { x: hingeX, y: floorTopY, z: hingeZ },
                 rotationY: doorRotY,
