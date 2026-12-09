@@ -19,6 +19,7 @@
       --text-main: #ecf3f9;
       --text-muted: #9eb3c4;
       --accent: #5ab8eb;
+      --accent-green: #4be09b;
       --accent-warm: #e09b3d;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -42,13 +43,13 @@
       background: #091017;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
-      touch-action: none;
     }
 
     #scene-canvas {
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
     }
 
     .hud-panel {
@@ -121,22 +122,27 @@
 
     .hud-btn {
       background: rgba(90, 184, 235, 0.18);
-      border: 1px solid rgba(90, 184, 235, 0.5);
+      border: 1px solid rgba(90, 184, 235, 0.45);
       color: var(--text-main);
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 6px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .hud-btn:hover {
-      background: rgba(90, 184, 235, 0.32);
+      background: rgba(90, 184, 235, 0.3);
     }
 
     .hud-btn.primary {
-      background: #2779a8;
-      border-color: #6bc4f5;
-      font-weight: 600;
+      background: rgba(44, 134, 186, 0.85);
+      border-color: #88d2fa;
+    }
+
+    .hud-btn.success {
+      background: rgba(34, 139, 94, 0.85);
+      border-color: #6ee7b7;
     }
 
     #crosshair {
@@ -189,7 +195,7 @@
       padding-left: 16px;
     }
 
-    /* 簡易機材モーダル */
+    /* 簡易設備モーダル */
     #device-modal {
       position: fixed;
       top: 50%;
@@ -201,7 +207,7 @@
       border: 1px solid var(--accent);
       border-radius: 10px;
       padding: 16px 18px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
     }
 
     #device-modal-header {
@@ -233,50 +239,69 @@
       gap: 10px;
     }
 
-    /* ゲーム内PC OSウィンドウ */
-    #pc-os-modal {
+    /* ============================================================
+       PC 統合ワークステーション OS ウィンドウ
+       ============================================================ */
+    #pc-os-overlay {
       position: fixed;
-      inset: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left));
+      inset: 0;
       z-index: 40;
-      background: #0d1722;
-      border: 1.5px solid #5ab8eb;
-      border-radius: 12px;
+      background: rgba(4, 9, 15, 0.75);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+    }
+
+    #pc-os-window {
+      width: min(920px, 100%);
+      height: min(640px, 100%);
+      background: #0b1520;
+      border: 1.5px solid #4ca3d6;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
-      touch-action: auto;
     }
 
-    .pc-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #132334;
+    #pc-os-titlebar {
+      background: #102438;
       border-bottom: 1px solid rgba(90, 184, 235, 0.35);
-      padding: 8px 14px;
-      gap: 8px;
-      flex-wrap: wrap;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
     .pc-os-brand {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
       font-weight: 700;
-      color: #7cc9f5;
+      color: #89d4ff;
     }
 
-    .pc-tabs {
+    .pc-os-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    #pc-os-tabs {
       display: flex;
-      gap: 6px;
       flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #09121c;
+      border-bottom: 1px solid rgba(154, 192, 222, 0.22);
     }
 
     .pc-tab-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(154, 192, 222, 0.3);
-      color: #cfe2f2;
-      padding: 6px 12px;
+      background: rgba(25, 43, 62, 0.7);
+      border: 1px solid rgba(154, 192, 222, 0.28);
+      color: #c7d9e8;
+      padding: 7px 12px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -284,45 +309,69 @@
     }
 
     .pc-tab-btn.active {
-      background: #2878a6;
-      border-color: #7cc9f5;
+      background: #1e5f8a;
+      border-color: #7cc9f7;
       color: #ffffff;
     }
 
-    .pc-body {
+    #pc-os-content {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
-      display: flex;
-      flex-direction: column;
+      font-size: 13px;
+      line-height: 1.6;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .pc-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 14px;
     }
 
+    @media (max-width: 720px) {
+      .pc-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .pc-card {
-      background: rgba(20, 34, 49, 0.85);
+      background: rgba(16, 29, 43, 0.85);
       border: 1px solid rgba(154, 192, 222, 0.25);
       border-radius: 8px;
-      padding: 14px;
+      padding: 12px 14px;
     }
 
     .pc-card h3 {
-      font-size: 15px;
-      color: #7cc9f5;
+      font-size: 14px;
+      color: #7cc9f7;
       margin-bottom: 8px;
+      border-bottom: 1px solid rgba(154, 192, 222, 0.18);
+      padding-bottom: 4px;
+    }
+
+    .pc-field {
+      margin-bottom: 10px;
+    }
+
+    .pc-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
     }
 
     .pc-input,
     .pc-select,
     .pc-textarea {
       width: 100%;
-      background: #09111a;
-      border: 1px solid rgba(154, 192, 222, 0.4);
+      background: #071019;
+      border: 1px solid rgba(154, 192, 222, 0.35);
       color: #ecf3f9;
       border-radius: 6px;
       padding: 8px 10px;
       font-size: 13px;
-      margin-top: 4px;
-      margin-bottom: 10px;
       font-family: inherit;
     }
 
@@ -331,89 +380,55 @@
       resize: vertical;
     }
 
-    .mail-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 780px) {
-      .mail-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .mail-item {
-      border: 1px solid rgba(154, 192, 222, 0.22);
-      background: rgba(9, 17, 26, 0.7);
+      border: 1px solid rgba(154, 192, 222, 0.2);
+      background: rgba(9, 17, 26, 0.85);
       border-radius: 6px;
-      padding: 10px;
+      padding: 8px 10px;
       margin-bottom: 8px;
-      font-size: 12.5px;
-      line-height: 1.55;
     }
 
     .mail-meta {
       font-size: 11px;
-      color: #8eb4d1;
-      margin-bottom: 4px;
+      color: #89d4ff;
+      font-family: monospace;
     }
 
-    .candidate-card {
-      border: 1px solid rgba(154, 192, 222, 0.28);
-      background: rgba(9, 17, 26, 0.75);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
+    .ballot-option {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(154, 192, 222, 0.25);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: rgba(9, 17, 26, 0.7);
     }
 
-    .vote-bar-bg {
+    .ballot-option.selected {
+      border-color: #4be09b;
+      background: rgba(25, 68, 52, 0.45);
+    }
+
+    .mono-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #060e16;
+      border: 1px solid rgba(90, 184, 235, 0.28);
+      padding: 10px;
+      border-radius: 6px;
+      color: #7ee8b5;
+      white-space: pre-line;
+    }
+
+    #acoustic-canvas {
       width: 100%;
-      height: 10px;
-      background: #09111a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .vote-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #3294cc, #5be0a5);
-      transition: width 0.35s ease;
-    }
-
-    .browser-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .browser-bar input {
-      flex: 1;
-      min-width: 180px;
-      margin: 0;
-    }
-
-    .browser-presets {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    #pc-browser-frame {
-      width: 100%;
-      height: 54vh;
-      min-height: 300px;
-      border: 1px solid rgba(154, 192, 222, 0.35);
-      border-radius: 8px;
-      background: #ffffff;
+      height: 150px;
+      background: #050c14;
+      border: 1px solid rgba(90, 184, 235, 0.35);
+      border-radius: 6px;
+      display: block;
     }
 
     #toast-container {
@@ -429,10 +444,10 @@
     }
 
     .toast {
-      background: rgba(12, 21, 31, 0.95);
+      background: rgba(12, 21, 31, 0.96);
       border: 1px solid var(--accent);
       color: var(--text-main);
-      padding: 7px 14px;
+      padding: 8px 16px;
       border-radius: 6px;
       font-size: 12px;
       white-space: nowrap;
@@ -546,7 +561,7 @@
     </header>
 
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">BUILD: PHASE 2.1 (WORKSTATION OS)</div>
+      <div class="phase-badge">BUILD: PHASE 2.5 (A.N.A.P.O.E. STATION OS)</div>
       <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
     </aside>
 
@@ -556,18 +571,19 @@
     <section id="help-panel" class="hud-panel hidden">
       <h2>操作ガイド (PC / iPad)</h2>
       <ul>
-        <li><strong>移動</strong>: W A S D または 左スティック / <strong>ダッシュ</strong>: Shift / RUN</li>
-        <li><strong>視点</strong>: マウス（クリックでロック）または 画面右側ドラッグ</li>
-        <li><strong>PC端末起動</strong>: 管理室・気象室・研究室のPCモニターを見て [E] または INTERACT</li>
-        <li><strong>PC内機能</strong>: 本国家族へのメール送受信・国政電子投票・Webブラウザ閲覧</li>
+        <li><strong>PC移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
+        <li><strong>PC視点</strong>: 画面クリックでマウス視点ロック / Escで解除</li>
+        <li><strong>PC端末起動</strong>: デスクのPC・研究端末・通信ラックを見て [E] または INTERACT</li>
+        <li><strong>搭載アプリ</strong>: 本国メール送信 / 在外電子投票 / 氷床コア分析 / 音響観測解析</li>
+        <li><strong>椅子・ベッド・キッチン</strong>: 近づいて [E] で着席・仮眠・調理</li>
       </ul>
     </section>
 
-    <!-- 簡易機材モーダル -->
+    <!-- 設備単体用簡易モーダル -->
     <section id="device-modal" class="hidden" role="dialog" aria-modal="true">
       <div id="device-modal-header">
         <div id="device-modal-title">DEVICE TERMINAL</div>
-        <button id="btn-close-modal" type="button" class="hud-btn">閉じる [E]</button>
+        <button id="btn-close-modal" type="button" class="hud-btn">閉じる</button>
       </div>
       <div id="device-modal-body"></div>
       <div id="device-modal-actions">
@@ -576,90 +592,28 @@
       </div>
     </section>
 
-    <!-- ゲーム内PC OSウィンドウ -->
-    <section id="pc-os-modal" class="hidden" role="dialog" aria-modal="true">
-      <div class="pc-topbar">
-        <div id="pc-os-header-title" class="pc-os-brand">A.N.A.P.O.E. WORKSTATION OS v4.2</div>
-        <div class="pc-tabs">
-          <button type="button" class="pc-tab-btn active" data-pc-tab="mail">📧 本国メール (MAIL)</button>
-          <button type="button" class="pc-tab-btn" data-pc-tab="vote">🗳️ 国政電子投票 (E-VOTE)</button>
-          <button type="button" class="pc-tab-btn" data-pc-tab="browser">🌐 インターネット (WEB)</button>
-          <button type="button" class="pc-tab-btn" data-pc-tab="status">📊 基地観測データ</button>
+    <!-- PC 統合ワークステーション OS -->
+    <div id="pc-os-overlay" class="hidden" role="dialog" aria-modal="true">
+      <div id="pc-os-window">
+        <div id="pc-os-titlebar">
+          <div>
+            <div id="pc-os-terminal-name" class="pc-os-brand">A.N.A.P.O.E. WORKSTATION OS v2.4 // N-04</div>
+            <div id="pc-os-status-line" class="pc-os-sub">SATCOM UPLINK: ACTIVE (-62 dBm) | ENCRYPTION: AES-256-POLAR</div>
+          </div>
+          <button id="btn-close-pc-os" type="button" class="hud-btn">PCを終了する [Esc]</button>
         </div>
-        <button id="btn-close-pc-os" type="button" class="hud-btn">電源を閉じる (ESC)</button>
+
+        <nav id="pc-os-tabs">
+          <button type="button" class="pc-tab-btn active" data-tab="mail">📧 本国メール (家族・友人)</button>
+          <button type="button" class="pc-tab-btn" data-tab="vote">🗳️ 在外電子投票 (本国選挙)</button>
+          <button type="button" class="pc-tab-btn" data-tab="ice">🧊 氷床コア専門研究</button>
+          <button type="button" class="pc-tab-btn" data-tab="acoustic">📡 音響観測・波形解析</button>
+          <button type="button" class="pc-tab-btn" data-tab="station">🖥️ 基地・気象テレメトリ</button>
+        </nav>
+
+        <div id="pc-os-content"></div>
       </div>
-
-      <div class="pc-body">
-        <!-- タブ1: メール -->
-        <div id="pc-view-mail" class="pc-view">
-          <div class="mail-layout">
-            <div class="pc-card">
-              <h3>📥 受信・送信済みメッセージ (本国衛星回線)</h3>
-              <div id="mail-list"></div>
-            </div>
-            <div class="pc-card">
-              <h3>✉️ 本国の家族・友人へメールを送る</h3>
-              <label style="font-size:12px;color:#9eb3c4;">宛先を選択</label>
-              <select id="mail-recipient" class="pc-select">
-                <option value="母（アトランティス本土・港町セレネ）">母（アトランティス本土・港町セレネ）</option>
-                <option value="弟・レオン（王立工科大学 寮）">弟・レオン（王立工科大学 寮）</option>
-                <option value="親友・カイル（海軍第3艦隊 通信科）">親友・カイル（海軍第3艦隊 通信科）</option>
-                <option value="恋人・エマ（中央気象庁 予報官）">恋人・エマ（中央気象庁 予報官）</option>
-              </select>
-              <label style="font-size:12px;color:#9eb3c4;">件名</label>
-              <input id="mail-subject" type="text" class="pc-input" placeholder="例：N-04観測基地より近況報告" />
-              <label style="font-size:12px;color:#9eb3c4;">本文</label>
-              <textarea id="mail-content" class="pc-textarea" placeholder="本国のみんなへメッセージを入力してください..."></textarea>
-              <button id="btn-send-mail" type="button" class="hud-btn primary">衛星回線で送信する</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- タブ2: 架空選挙・電子投票 -->
-        <div id="pc-view-vote" class="pc-view hidden">
-          <div class="pc-card">
-            <h3>🗳️ アトランティス連邦 第28回 最高評議会議員選挙（在外基地・電子投票）</h3>
-            <p style="font-size:12.5px;color:#b7cde0;margin-bottom:12px;">
-              極地観測隊員向けの特別暗号化投票システムです。1人1票のみ投票可能です（投票後に開票速報が更新されます）。
-            </p>
-            <div id="vote-status-banner" style="font-size:13px;font-weight:700;color:#58e0a3;margin-bottom:10px;">
-              ステータス: 未投票（投票可能です）
-            </div>
-            <div id="candidate-list"></div>
-          </div>
-        </div>
-
-        <!-- タブ3: 実際のインターネットブラウザ -->
-        <div id="pc-view-browser" class="pc-view hidden">
-          <div class="pc-card">
-            <h3>🌐 A.N.A.P.O.E. 衛星インターネットブラウザ</h3>
-            <div class="browser-bar">
-              <input id="browser-url-input" type="text" class="pc-input" value="https://ja.wikipedia.org/wiki/南極" placeholder="URL または 検索キーワードを入力..." />
-              <button id="btn-browser-go" type="button" class="hud-btn primary">開く / 検索</button>
-              <button id="btn-browser-ext" type="button" class="hud-btn">外部タブで開く ↗</button>
-            </div>
-            <div class="browser-presets">
-              <button type="button" class="hud-btn browser-preset" data-url="https://ja.wikipedia.org/wiki/南極">Wikipedia: 南極</button>
-              <button type="button" class="hud-btn browser-preset" data-url="https://ja.wikipedia.org/wiki/オーロラ">Wikipedia: オーロラ</button>
-              <button type="button" class="hud-btn browser-preset" data-url="https://www.openstreetmap.org/export/embed.html?bbox=135.2%2C35.4%2C135.5%2C35.6&layer=mapnik">世界地図 (OpenStreetMap)</button>
-              <button type="button" class="hud-btn browser-preset" data-url="https://www.google.com/webhp?igu=1">Google検索</button>
-            </div>
-            <p style="font-size:11.5px;color:#9eb3c4;margin:8px 0;">
-              ※一部サイトはセキュリティ制限によりフレーム内表示が拒否される場合があります。その場合は右上の「外部タブで開く ↗」から直接閲覧できます。
-            </p>
-            <iframe id="pc-browser-frame" src="https://ja.wikipedia.org/wiki/南極" title="In-game Web Browser" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
-          </div>
-        </div>
-
-        <!-- タブ4: 基地観測データ -->
-        <div id="pc-view-status" class="pc-view hidden">
-          <div class="pc-card">
-            <h3>📊 N-04 観測基地 統合テレメトリ</h3>
-            <div id="pc-station-telemetry" style="font-size:13px;line-height:1.75;white-space:pre-line;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+    </div>
 
     <div id="toast-container"></div>
 
@@ -872,6 +826,21 @@
         ctx.arc(cx, cy, outerR * 0.78, 0, Math.PI * 2);
         ctx.stroke();
 
+        ctx.strokeStyle = 'rgba(244, 247, 251, 0.45)';
+        ctx.lineWidth = 1.3;
+        for (const rFactor of [0.28, 0.52]) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR * 0.75 * rFactor, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (let a = 0; a < 8; a++) {
+          const ang = (a * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang) * outerR * 0.75, cy + Math.sin(ang) * outerR * 0.75);
+          ctx.stroke();
+        }
+
         ctx.fillStyle = white;
         ctx.beginPath();
         const antPts = [
@@ -888,6 +857,75 @@
         ctx.closePath();
         ctx.fill();
 
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.24);
+        ctx.strokeStyle = white;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, outerR * 0.94, outerR * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const starY = cy - outerR * 0.48;
+        ctx.fillStyle = white;
+        ctx.beginPath();
+        ctx.moveTo(cx, starY - 14);
+        ctx.lineTo(cx + 4, starY - 4);
+        ctx.lineTo(cx + 14, starY);
+        ctx.lineTo(cx + 4, starY + 4);
+        ctx.lineTo(cx, starY + 14);
+        ctx.lineTo(cx - 4, starY + 4);
+        ctx.lineTo(cx - 14, starY);
+        ctx.lineTo(cx - 4, starY - 4);
+        ctx.closePath();
+        ctx.fill();
+
+        const flakeY = cy + outerR * 0.62;
+        ctx.strokeStyle = white;
+        ctx.lineWidth = 2.4;
+        for (let k = 0; k < 3; k++) {
+          const ang = (k * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(cx - Math.cos(ang) * 11, flakeY - Math.sin(ang) * 11);
+          ctx.lineTo(cx + Math.cos(ang) * 11, flakeY + Math.sin(ang) * 11);
+          ctx.stroke();
+        }
+
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 8; i++) {
+            const t = i / 7;
+            const ang = side * (Math.PI * 0.78 - t * Math.PI * 0.56);
+            const lx = cx + Math.cos(ang) * (outerR * 0.87);
+            const ly = cy + Math.sin(ang) * (outerR * 0.87);
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(ang + side * 0.6);
+            ctx.fillStyle = white;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.fillStyle = white;
+        ctx.font = 'bold 21px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const arcTitle = 'ATLANTIS NAVY';
+        for (let i = 0; i < arcTitle.length; i++) {
+          const frac = (i - (arcTitle.length - 1) * 0.5) / (arcTitle.length * 0.5);
+          const ang = -Math.PI * 0.5 + frac * 0.72;
+          const tx = cx + Math.cos(ang) * (outerR * 0.885);
+          const ty = cy + Math.sin(ang) * (outerR * 0.885);
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.rotate(ang + Math.PI * 0.5);
+          ctx.fillText(arcTitle[i], 0, 0);
+          ctx.restore();
+        }
+
         const starPositions = [
           [0.08, 0.12], [0.22, 0.12], [0.78, 0.12], [0.92, 0.12],
           [0.06, 0.28], [0.16, 0.28], [0.84, 0.28], [0.94, 0.28],
@@ -900,10 +938,18 @@
 
         const textBaseY = cantonH * 0.79;
         ctx.fillStyle = white;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
         ctx.font = 'bold 26px "Segoe UI", sans-serif';
         ctx.fillText('A.N.A.P.O.E.', cx, textBaseY);
+
+        ctx.strokeStyle = white;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cantonW * 0.08, textBaseY);
+        ctx.lineTo(cx - 96, textBaseY);
+        ctx.moveTo(cx + 96, textBaseY);
+        ctx.lineTo(cantonW * 0.92, textBaseY);
+        ctx.stroke();
+
         ctx.font = 'bold 13px "Segoe UI", sans-serif';
         ctx.fillText('ATLANTIS NAVAL ANTARCTIC', cx, textBaseY + 23);
         ctx.fillText('POLAR OBSERVATION EXPEDITION', cx, textBaseY + 40);
@@ -932,6 +978,526 @@
       }
     }
 
+    /**
+     * PC 統合OSシステム（メール・在外選挙・氷床研究・音響観測・基地ステータス）
+     */
+    class StationWorkstationOS {
+      constructor(app) {
+        this.app = app;
+        this.overlay = document.getElementById('pc-os-overlay');
+        this.terminalTitleEl = document.getElementById('pc-os-terminal-name');
+        this.contentEl = document.getElementById('pc-os-content');
+        this.tabButtons = Array.from(document.querySelectorAll('.pc-tab-btn'));
+
+        this.activeTab = 'mail';
+        this.isOpen = false;
+        this._waveformTimer = null;
+        this._wavePhase = 0;
+
+        // 1. メールデータ
+        this.inbox = [
+          {
+            from: '本国・家族 (Port Atlantis 自宅)',
+            subject: 'N-04基地への到着お疲れさま！',
+            time: 'DAY 001 06:30',
+            body: '無事で何よりです。そちらはマイナス40度近いと聞きました。風邪を引かないよう暖かくして過ごしてね。選挙の在外投票期間も始まっているから、時間ができたら基地の端末から投票してね。'
+          },
+          {
+            from: '友人・ケンジ (第3管区気象局)',
+            subject: '氷床コアと音響データの件',
+            time: 'DAY 001 07:15',
+            body: 'N-04基地のハイドロフォン（水中音響計）の感度がすごく良いらしいね。氷河の崩落波と深海低周波の解析データ、まとまったらまた送ってくれ！'
+          }
+        ];
+        this.sentMails = [];
+
+        // 2. 架空政党・候補者データ（在外電子投票）
+        this.candidates = [
+          {
+            id: 'cand_1',
+            party: 'アトランティス海洋・極地科学党',
+            name: 'エレナ・ヴァンス (Elena Vance)',
+            manifesto: '極地観測予算の倍増、観測隊員の待遇改善、海洋環境保護条約の推進。'
+          },
+          {
+            id: 'cand_2',
+            party: '北方開拓・資源開発連合',
+            name: 'マーカス・ソレンセン (Marcus Sorensen)',
+            manifesto: '極地航路のインフラ整備、砕氷船団の増強、エネルギー自給率の強化。'
+          },
+          {
+            id: 'cand_3',
+            party: '新技術・自律ネットワーク党',
+            name: 'リョウ・タカハシ (Ryo Takahashi)',
+            manifesto: '衛星通信網の高速化、AI自動気象観測網の全国展開、遠隔医療の拡充。'
+          },
+          {
+            id: 'cand_4',
+            party: '自由港湾市民クラブ',
+            name: 'クララ・ベルモント (Clara Belmont)',
+            manifesto: '減税と生活支援、家族離散手当の拡充、地方港湾都市の福祉向上。'
+          }
+        ];
+        this.selectedCandidateId = 'cand_1';
+        this.votedRecord = null;
+
+        // 3. 氷床コア専門研究データ
+        this.iceSamples = [
+          {
+            id: 'CORE-N04-012m',
+            label: '深度 12.4m（近現代・産業期層）',
+            age: '約 85年前',
+            co2: '348 ppm',
+            d18o: '-36.2 ‰',
+            dust: '中程度（火山灰トレース検出）',
+            density: '0.68 g/cm³（フィルン層）',
+            scanned: false
+          },
+          {
+            id: 'CORE-N04-064m',
+            label: '深度 64.0m（中世温暖期〜小氷期遷移層）',
+            age: '約 620年前',
+            co2: '279 ppm',
+            d18o: '-39.5 ‰',
+            dust: '低濃度（極めて清浄）',
+            density: '0.84 g/cm³（高密度氷）',
+            scanned: false
+          },
+          {
+            id: 'CORE-N04-118m',
+            label: '深度 118.5m（晩期氷期〜完新世境界層）',
+            age: '約 12,400年前',
+            co2: '242 ppm',
+            d18o: '-43.8 ‰',
+            dust: '高濃度（乾燥寒冷期ダスト）',
+            density: '0.91 g/cm³（気泡閉鎖氷）',
+            scanned: false
+          }
+        ];
+        this.selectedIceId = 'CORE-N04-118m';
+
+        // 4. 音響観測チャンネル
+        this.acousticChannels = [
+          {
+            id: 'ch_calving',
+            name: 'CH-1: 氷河カービング（氷山崩落低周波）',
+            freq: '12 - 45 Hz',
+            db: '118.4 dB re 1μPa',
+            bearing: '方位 318° (北西氷河壁 14.2 km)',
+            classification: '大規模氷塊の亀裂・海面崩落イベント',
+            freqMult: 1.2,
+            noise: 0.35
+          },
+          {
+            id: 'ch_whale',
+            name: 'CH-2: 海洋哺乳類（シロナガスクジラ・ソング）',
+            freq: '18 - 95 Hz',
+            db: '104.2 dB re 1μPa',
+            bearing: '方位 042° (北東沖合リード海域 28.5 km)',
+            classification: '回遊個体の定常パルス鳴音（2個体確認）',
+            freqMult: 3.4,
+            noise: 0.15
+          },
+          {
+            id: 'ch_seaice',
+            name: 'CH-3: 定着氷・熱収縮クラック音',
+            freq: '120 - 850 Hz',
+            db: '96.8 dB re 1μPa',
+            bearing: '方位 265° (基地西方定着氷域 3.1 km)',
+            classification: '急激な気温低下に伴う海氷の熱応力破壊音',
+            freqMult: 6.5,
+            noise: 0.55
+          }
+        ];
+        this.selectedAcousticId = 'ch_calving';
+
+        this._bindEvents();
+      }
+
+      _bindEvents() {
+        const closeBtn = document.getElementById('btn-close-pc-os');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => this.close());
+        }
+
+        for (const btn of this.tabButtons) {
+          btn.addEventListener('click', () => {
+            this.switchTab(btn.dataset.tab);
+          });
+        }
+      }
+
+      open(initialTab = 'mail', terminalTitle = 'A.N.A.P.O.E. WORKSTATION OS v2.4') {
+        if (document.pointerLockElement) {
+          try {
+            document.exitPointerLock();
+          } catch (_) {}
+        }
+        this.isOpen = true;
+        this.terminalTitleEl.textContent = terminalTitle;
+        this.overlay.classList.remove('hidden');
+        this.switchTab(initialTab);
+      }
+
+      close() {
+        this.isOpen = false;
+        this.overlay.classList.add('hidden');
+        this._stopWaveform();
+      }
+
+      switchTab(tabKey) {
+        this.activeTab = tabKey;
+        for (const btn of this.tabButtons) {
+          btn.classList.toggle('active', btn.dataset.tab === tabKey);
+        }
+        this._stopWaveform();
+
+        if (tabKey === 'mail') this._renderMailApp();
+        else if (tabKey === 'vote') this._renderVoteApp();
+        else if (tabKey === 'ice') this._renderIceApp();
+        else if (tabKey === 'acoustic') this._renderAcousticApp();
+        else if (tabKey === 'station') this._renderStationApp();
+      }
+
+      _renderMailApp() {
+        const inboxHtml = this.inbox
+          .map(
+            (m) => `
+            <div class="mail-item">
+              <div class="mail-meta">FROM: ${m.from} | ${m.time}</div>
+              <div style="font-weight:700; margin:2px 0;">${m.subject}</div>
+              <div style="font-size:12px; color:#d2e2f0;">${m.body}</div>
+            </div>`
+          )
+          .join('');
+
+        const sentHtml =
+          this.sentMails.length === 0
+            ? '<div style="font-size:12px; color:#9eb3c4;">送信済みメールはまだありません。</div>'
+            : this.sentMails
+                .map(
+                  (m) => `
+                <div class="mail-item">
+                  <div class="mail-meta">TO: ${m.to} | ${m.time} [衛星送信完了]</div>
+                  <div style="font-weight:700; margin:2px 0;">${m.subject}</div>
+                  <div style="font-size:12px; color:#d2e2f0;">${m.body}</div>
+                </div>`
+                )
+                .join('');
+
+        this.contentEl.innerHTML = `
+          <div class="pc-grid-2">
+            <div class="pc-card">
+              <h3>新規メール作成（衛星アップリンク経由）</h3>
+              <div class="pc-field">
+                <label>宛先（本国連絡先）</label>
+                <select id="mail-to" class="pc-select">
+                  <option value="本国・家族 (family@atlantis-home.an)">本国・家族 (family@atlantis-home.an)</option>
+                  <option value="友人・ケンジ (kenji.m@met-bureau.an)">友人・ケンジ (kenji.m@met-bureau.an)</option>
+                  <option value="大学の研究仲間・サラ (sara.l@polar-inst.an)">大学の研究仲間・サラ (sara.l@polar-inst.an)</option>
+                  <option value="アトランティス海軍 家族支援窓口 (support@navy.an)">アトランティス海軍 家族支援窓口</option>
+                </select>
+              </div>
+              <div class="pc-field">
+                <label>件名</label>
+                <input id="mail-subject" class="pc-input" type="text" value="N-04観測基地からの近況報告" />
+              </div>
+              <div class="pc-field">
+                <label>本文</label>
+                <textarea id="mail-body" class="pc-textarea" placeholder="家族や友人へのメッセージを入力してください...">こちらはN-04観測基地。外は吹雪だけど基地の中は暖房が効いていて元気でやっています。観測データも順調に取れているよ！</textarea>
+              </div>
+              <button id="btn-send-mail" type="button" class="hud-btn primary">衛星回線で送信する</button>
+            </div>
+
+            <div class="pc-card">
+              <h3>受信トレイ (${this.inbox.length})</h3>
+              ${inboxHtml}
+              <h3 style="margin-top:12px;">送信済み (${this.sentMails.length})</h3>
+              ${sentHtml}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-send-mail').addEventListener('click', () => {
+          const to = document.getElementById('mail-to').value;
+          const subject = document.getElementById('mail-subject').value.trim() || '(無題)';
+          const body = document.getElementById('mail-body').value.trim();
+          if (!body) {
+            this.app.showToast('本文を入力してください');
+            return;
+          }
+          const timeStr = this.app.timeSystem.getSnapshot().formatted;
+          this.sentMails.unshift({ to, subject, body, time: timeStr });
+          this.app.showToast(`${to} へ衛星メールを送信しました`);
+
+          // 自動返信シミュレーション
+          setTimeout(() => {
+            this.inbox.unshift({
+              from: to,
+              subject: `Re: ${subject}`,
+              time: this.app.timeSystem.getSnapshot().formatted,
+              body: 'メッセージ確かに受け取りました！遠い極地からの連絡すごく嬉しいです。引き続き安全第一で頑張ってください！'
+            });
+            if (this.isOpen && this.activeTab === 'mail') {
+              this._renderMailApp();
+            }
+            this.app.showToast('本国から返信メールが届きました');
+          }, 2600);
+
+          this._renderMailApp();
+        });
+      }
+
+      _renderVoteApp() {
+        const listHtml = this.candidates
+          .map((c) => {
+            const isSel = c.id === this.selectedCandidateId;
+            return `
+              <div class="ballot-option ${isSel ? 'selected' : ''}" data-cand="${c.id}">
+                <input type="radio" name="cand" ${isSel ? 'checked' : ''} style="margin-top:4px;" />
+                <div>
+                  <div style="font-size:11px; color:#89d4ff; font-weight:700;">${c.party}</div>
+                  <div style="font-size:14px; font-weight:700;">${c.name}</div>
+                  <div style="font-size:12px; color:#c8d9e8;">${c.manifesto}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const statusHtml = this.votedRecord
+          ? `<div class="mono-readout">【在外電子投票 完了証明書】
+投票日時: ${this.votedRecord.time}
+投票拠点: N-04 OBSERVATION STATION
+選択政党: ${this.votedRecord.party}
+候補者名: ${this.votedRecord.name}
+認証ハッシュ: ${this.votedRecord.hash}</div>`
+          : `<div style="font-size:12px; color:#9eb3c4;">候補者を1名選択し、「電子投票を確定する」を押してください。投票内容は暗号化され本国選挙管理委員会へ送信されます。</div>`;
+
+        this.contentEl.innerHTML = `
+          <div class="pc-grid-2">
+            <div class="pc-card">
+              <h3>アトランティス連邦 評議会総選挙（極地在外投票）</h3>
+              ${listHtml}
+              <button id="btn-submit-vote" type="button" class="hud-btn success" style="margin-top:6px;">
+                ${this.votedRecord ? '投票先を変更して再送信する' : '電子投票を確定する'}
+              </button>
+            </div>
+            <div class="pc-card">
+              <h3>投票ステータス・極地観測隊 投票状況</h3>
+              ${statusHtml}
+              <div style="margin-top:14px;">
+                <h3>N-04基地 リアルタイム開票速報（参考集計）</h3>
+                <div class="mono-readout">・アトランティス海洋・極地科学党: 46.2%
+・新技術・自律ネットワーク党: 24.8%
+・北方開拓・資源開発連合: 18.5%
+・自由港湾市民クラブ: 10.5%
+極地観測隊 投票率: ${this.votedRecord ? '100% (全隊員投票済)' : '87.5%'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        for (const el of this.contentEl.querySelectorAll('.ballot-option')) {
+          el.addEventListener('click', () => {
+            this.selectedCandidateId = el.dataset.cand;
+            this._renderVoteApp();
+          });
+        }
+
+        document.getElementById('btn-submit-vote').addEventListener('click', () => {
+          const cand = this.candidates.find((c) => c.id === this.selectedCandidateId);
+          if (!cand) return;
+          this.votedRecord = {
+            party: cand.party,
+            name: cand.name,
+            time: this.app.timeSystem.getSnapshot().formatted,
+            hash: 'ANP-' + Math.random().toString(36).substring(2, 10).toUpperCase()
+          };
+          this.app.showToast(`在外電子投票が完了しました（${cand.name}）`);
+          this._renderVoteApp();
+        });
+      }
+
+      _renderIceApp() {
+        const sample = this.iceSamples.find((s) => s.id === this.selectedIceId) || this.iceSamples[0];
+        const optionsHtml = this.iceSamples
+          .map(
+            (s) => `<option value="${s.id}" ${s.id === sample.id ? 'selected' : ''}>${s.id} : ${s.label}</option>`
+          )
+          .join('');
+
+        this.contentEl.innerHTML = `
+          <div class="pc-grid-2">
+            <div class="pc-card">
+              <h3>氷床コア・レーザースペクトル分析装置</h3>
+              <div class="pc-field">
+                <label>分析対象コアサンプル選択</label>
+                <select id="ice-sample-select" class="pc-select">${optionsHtml}</select>
+              </div>
+              <div class="mono-readout">サンプルID: ${sample.id}
+採取層準: ${sample.label}
+推定堆積年代: ${sample.age}
+閉じ込め気泡 CO2濃度: ${sample.co2}
+酸素同位体比 (δ18O): ${sample.d18o}
+微粒子ダスト含有量: ${sample.dust}
+氷体密度: ${sample.density}
+精密分光スキャン: ${sample.scanned ? '解析完了・データベース登録済' : '未実行'}</div>
+              <div style="margin-top:10px; display:flex; gap:8px;">
+                <button id="btn-scan-ice" type="button" class="hud-btn primary">レーザー質量分析を実行</button>
+              </div>
+            </div>
+
+            <div class="pc-card">
+              <h3>古気候復元グラフ・研究メモ</h3>
+              <div class="mono-readout">[PALEOCLIMATE RECONSTRUCTION]
+■ 完新世温暖期 (0-10ka): δ18O = -36.2‰ (温暖・安定)
+■ ヤンガードリアス期 (12.4ka): δ18O = -43.8‰ (急激な寒冷化)
+■ 気泡内メタン・CO2相関: 0.94 (強相関)
+
+所見: 深度118.5m層において急激な寒冷化を示す同位体シフトとダスト増加を確認。本国極地研究所への優先転送対象。</div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('ice-sample-select').addEventListener('change', (e) => {
+          this.selectedIceId = e.target.value;
+          this._renderIceApp();
+        });
+
+        document.getElementById('btn-scan-ice').addEventListener('click', () => {
+          sample.scanned = true;
+          this.app.showToast(`${sample.id} のレーザー質量分析が完了しました`);
+          this._renderIceApp();
+        });
+      }
+
+      _renderAcousticApp() {
+        const ch = this.acousticChannels.find((c) => c.id === this.selectedAcousticId) || this.acousticChannels[0];
+        const optionsHtml = this.acousticChannels
+          .map((c) => `<option value="${c.id}" ${c.id === ch.id ? 'selected' : ''}>${c.name}</option>`)
+          .join('');
+
+        this.contentEl.innerHTML = `
+          <div class="pc-card">
+            <h3>水中ハイドロフォン＆氷震音響アレイ (N-04 ACOUSTIC ARRAY)</h3>
+            <div class="pc-field">
+              <label>受信センサーチャンネル切替</label>
+              <select id="acoustic-ch-select" class="pc-select">${optionsHtml}</select>
+            </div>
+            <canvas id="acoustic-canvas" width="820" height="150"></canvas>
+            <div class="pc-grid-2" style="margin-top:12px;">
+              <div class="mono-readout">チャンネル: ${ch.name}
+卓越周波数帯域: ${ch.freq}
+音圧レベル: ${ch.db}
+到来方位・距離: ${ch.bearing}</div>
+              <div class="mono-readout">AI音源分類判定:
+${ch.classification}
+
+サンプリングレート: 48.0 kHz / 24-bit
+アレイ同期精度: ±0.02 ms</div>
+            </div>
+            <div style="margin-top:10px;">
+              <button id="btn-log-acoustic" type="button" class="hud-btn primary">この音響イベントを観測ログに記録</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('acoustic-ch-select').addEventListener('change', (e) => {
+          this.selectedAcousticId = e.target.value;
+          this._renderAcousticApp();
+        });
+
+        document.getElementById('btn-log-acoustic').addEventListener('click', () => {
+          this.app.showToast(`音響イベント「${ch.name}」を観測記録に保存しました`);
+        });
+
+        this._startWaveform(ch);
+      }
+
+      _startWaveform(ch) {
+        this._stopWaveform();
+        const canvas = document.getElementById('acoustic-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        const draw = () => {
+          if (!this.isOpen || this.activeTab !== 'acoustic') return;
+          this._wavePhase += 0.14;
+          const w = canvas.width;
+          const h = canvas.height;
+
+          ctx.fillStyle = '#050c14';
+          ctx.fillRect(0, 0, w, h);
+
+          // グリッド線
+          ctx.strokeStyle = 'rgba(90, 184, 235, 0.15)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 40) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.5);
+          ctx.lineTo(w, h * 0.5);
+          ctx.stroke();
+
+          // 音響波形
+          ctx.strokeStyle = '#4be09b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = 0; x < w; x += 3) {
+            const t = x * 0.02 * ch.freqMult + this._wavePhase;
+            const env = Math.sin((x / w) * Math.PI);
+            const sig =
+              Math.sin(t) * 34 +
+              Math.sin(t * 2.3 + 1.1) * 16 +
+              (Math.random() - 0.5) * 28 * ch.noise;
+            const y = h * 0.5 + sig * env;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          this._waveformTimer = requestAnimationFrame(draw);
+        };
+        draw();
+      }
+
+      _stopWaveform() {
+        if (this._waveformTimer) {
+          cancelAnimationFrame(this._waveformTimer);
+          this._waveformTimer = null;
+        }
+      }
+
+      _renderStationApp() {
+        const snap = this.app.timeSystem.getSnapshot();
+        this.contentEl.innerHTML = `
+          <div class="pc-grid-2">
+            <div class="pc-card">
+              <h3>N-04 基地ライフサポート＆電力監視</h3>
+              <div class="mono-readout">基地時刻: ${snap.formatted}
+主発電機ステータス: ${this.app.generatorActive ? '稼働中 (出力 48.5 kW / 60Hz)' : '待機モード'}
+居住区・研究室室温: +21.4 ℃
+加圧貯水ボイラー: 2,450 L (水温 64.0℃)
+外気気密ハッチ: 全10区画 正常閉鎖可能</div>
+            </div>
+            <div class="pc-card">
+              <h3>屋外自動気象ステーション (AWS-N04)</h3>
+              <div class="mono-readout">外気温: -38.6 ℃ (体感 -54.2 ℃)
+風向・風速: 北北西 14.2 m/s
+現地気圧: 984.2 hPa
+積雪深: 142 cm / 視程: 4.5 km
+A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降下中'}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     class EventBus {
       constructor() {
         this.listeners = new Map();
@@ -952,275 +1518,6 @@
       }
     }
 
-    /**
-     * ゲーム内PC OSシステム（本国メール・架空選挙投票・Webブラウザ・基地ステータス）
-     */
-    class WorkstationOS {
-      constructor(app) {
-        this.app = app;
-        this.modal = document.getElementById('pc-os-modal');
-        this.headerTitle = document.getElementById('pc-os-header-title');
-        this.mailListEl = document.getElementById('mail-list');
-        this.candidateListEl = document.getElementById('candidate-list');
-        this.voteStatusEl = document.getElementById('vote-status-banner');
-        this.telemetryEl = document.getElementById('pc-station-telemetry');
-        this.browserFrame = document.getElementById('pc-browser-frame');
-        this.browserInput = document.getElementById('browser-url-input');
-
-        this.hasVoted = false;
-        this.votedCandidateId = null;
-
-        this.messages = [
-          {
-            direction: '受信',
-            from: '母（アトランティス本土・港町セレネ）',
-            time: 'DAY 001 | 06:15',
-            subject: '極地基地への着任おめでとう',
-            body: 'N-04観測基地への無事の到着を聞いて安心しました。そちらは氷点下40度近いと聞いています。暖かくして、無理せず任務に励んでね。港町の庭のオリーブは今年も元気に育っています。'
-          },
-          {
-            direction: '受信',
-            from: '親友・カイル（海軍第3艦隊 通信科）',
-            time: 'DAY 001 | 07:30',
-            subject: '第28回評議会議員選挙の在外投票が始まったぞ',
-            body: 'やあ！N-04基地の衛星回線は調子どうだ？今日から在外勤務者向けの電子投票が解禁されたぞ。俺は極地観測予算を増やすって言ってる候補に入れるつもりだ。時間がある時にPCから投票しておけよ！'
-          }
-        ];
-
-        this.candidates = [
-          {
-            id: 'cand_1',
-            name: 'エレナ・ヴァンス',
-            party: 'アトランティス立憲民政党',
-            pledge: '極地観測隊員の危険手当増額・衛星通信インフラの無償高速化・医療支援強化',
-            votes: 4120
-          },
-          {
-            id: 'cand_2',
-            name: 'マーカス・ソーン提督',
-            party: '極地開発推進連盟',
-            pledge: 'ノルディス大陸の資源探査拡大・新型砕氷艦の建造・観測基地の増設',
-            votes: 3890
-          },
-          {
-            id: 'cand_3',
-            name: 'ソフィア・リンド博士',
-            party: '環境科学・氷床保全党',
-            pledge: '南極氷床の完全保護条約締結・クリーンエネルギー研究予算の倍増',
-            votes: 3540
-          },
-          {
-            id: 'cand_4',
-            name: 'ガブリエル・クロウ',
-            party: '自由海事同盟（無所属系）',
-            pledge: '本土減税と地方港湾の活性化・外洋航路の自由化推進',
-            votes: 2610
-          }
-        ];
-
-        this._bindEvents();
-        this.renderMails();
-        this.renderCandidates();
-      }
-
-      _bindEvents() {
-        document.querySelectorAll('.pc-tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const tab = btn.dataset.pcTab;
-            this.switchTab(tab);
-          });
-        });
-
-        document.getElementById('btn-close-pc-os').addEventListener('click', () => {
-          this.close();
-        });
-
-        document.getElementById('btn-send-mail').addEventListener('click', () => {
-          const recipient = document.getElementById('mail-recipient').value;
-          const subjectInput = document.getElementById('mail-subject');
-          const contentInput = document.getElementById('mail-content');
-          const subject = subjectInput.value.trim() || 'N-04基地からの便り';
-          const body = contentInput.value.trim();
-          if (!body) {
-            this.app.showToast('メール本文を入力してください');
-            return;
-          }
-
-          const snap = this.app.timeSystem.getSnapshot();
-          this.messages.unshift({
-            direction: '送信済',
-            from: `宛先: ${recipient}`,
-            time: snap.formatted,
-            subject,
-            body
-          });
-          subjectInput.value = '';
-          contentInput.value = '';
-          this.renderMails();
-          this.app.showToast(`${recipient} へメールを送信しました`);
-
-          // 3秒後に本国から自動返信が届く演出
-          setTimeout(() => {
-            const replySnap = this.app.timeSystem.getSnapshot();
-            this.messages.unshift({
-              direction: '受信',
-              from: recipient,
-              time: replySnap.formatted,
-              subject: `Re: ${subject}`,
-              body: `メッセージ確かに受け取りました！遠い極地のN-04基地からの連絡、本当に嬉しいです。体調と防寒に気をつけて、また連絡を待っています。`
-            });
-            this.renderMails();
-            this.app.showToast(`📩 ${recipient} から返信が届きました`);
-          }, 3000);
-        });
-
-        document.getElementById('btn-browser-go').addEventListener('click', () => {
-          this.navigateBrowser(this.browserInput.value);
-        });
-
-        this.browserInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            this.navigateBrowser(this.browserInput.value);
-          }
-        });
-
-        document.getElementById('btn-browser-ext').addEventListener('click', () => {
-          const url = this._normalizeUrl(this.browserInput.value);
-          window.open(url, '_blank', 'noopener,noreferrer');
-        });
-
-        document.querySelectorAll('.browser-preset').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const url = btn.dataset.url;
-            this.browserInput.value = url;
-            this.navigateBrowser(url);
-          });
-        });
-      }
-
-      _normalizeUrl(raw) {
-        const trimmed = raw.trim();
-        if (!trimmed) return 'https://ja.wikipedia.org/wiki/南極';
-        if (/^https?:\/\//i.test(trimmed)) return trimmed;
-        if (trimmed.includes('.') && !trimmed.includes(' ')) {
-          return `https://${trimmed}`;
-        }
-        return `https://ja.wikipedia.org/wiki/${encodeURIComponent(trimmed)}`;
-      }
-
-      navigateBrowser(raw) {
-        const url = this._normalizeUrl(raw);
-        this.browserInput.value = url;
-        this.browserFrame.src = url;
-        this.app.showToast('ページを読み込み中...');
-      }
-
-      open(terminalName = 'WORKSTATION TERMINAL', initialTab = 'mail') {
-        if (document.pointerLockElement) {
-          try {
-            document.exitPointerLock();
-          } catch (_) {}
-        }
-        this.headerTitle.textContent = `A.N.A.P.O.E. WORKSTATION OS — ${terminalName}`;
-        this.updateTelemetry();
-        this.switchTab(initialTab);
-        this.modal.classList.remove('hidden');
-      }
-
-      close() {
-        this.modal.classList.add('hidden');
-      }
-
-      isOpen() {
-        return !this.modal.classList.contains('hidden');
-      }
-
-      switchTab(tabName) {
-        document.querySelectorAll('.pc-tab-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.pcTab === tabName);
-        });
-        document.querySelectorAll('.pc-view').forEach((v) => v.classList.add('hidden'));
-        const target = document.getElementById(`pc-view-${tabName}`);
-        if (target) target.classList.remove('hidden');
-        if (tabName === 'status') this.updateTelemetry();
-      }
-
-      renderMails() {
-        this.mailListEl.innerHTML = '';
-        for (const msg of this.messages) {
-          const div = document.createElement('div');
-          div.className = 'mail-item';
-          div.innerHTML = `
-            <div class="mail-meta">[${msg.direction}] ${msg.from} — ${msg.time}</div>
-            <div style="font-weight:700;color:#ecf3f9;margin-bottom:4px;">${msg.subject}</div>
-            <div style="color:#cfe0ee;">${msg.body}</div>
-          `;
-          this.mailListEl.appendChild(div);
-        }
-      }
-
-      renderCandidates() {
-        const totalVotes = this.candidates.reduce((sum, c) => sum + c.votes, 0);
-        this.candidateListEl.innerHTML = '';
-
-        for (const cand of this.candidates) {
-          const pct = totalVotes > 0 ? ((cand.votes / totalVotes) * 100).toFixed(1) : '0.0';
-          const isMyVote = this.votedCandidateId === cand.id;
-          const card = document.createElement('div');
-          card.className = 'candidate-card';
-          card.innerHTML = `
-            <div style="flex:1;min-width:220px;">
-              <div style="font-size:15px;font-weight:700;color:#ffffff;">
-                ${cand.name} <span style="font-size:12px;color:#7cc9f5;font-weight:600;">（${cand.party}）</span>
-                ${isMyVote ? '<span style="color:#58e0a3;font-size:12px;">✔ 投票済み</span>' : ''}
-              </div>
-              <div style="font-size:12.5px;color:#c7d9e8;margin-top:4px;">公約: ${cand.pledge}</div>
-              <div class="vote-bar-bg">
-                <div class="vote-bar-fill" style="width:${pct}%"></div>
-              </div>
-              <div style="font-size:11.5px;color:#9eb3c4;margin-top:4px;">現在得票: ${cand.votes.toLocaleString()} 票 (${pct}%)</div>
-            </div>
-            <div>
-              <button type="button" class="hud-btn primary" ${this.hasVoted ? 'disabled style="opacity:0.45;cursor:default;"' : ''}>
-                ${isMyVote ? '投票完了' : this.hasVoted ? '投票締切' : 'この候補に投票'}
-              </button>
-            </div>
-          `;
-
-          const btn = card.querySelector('button');
-          if (!this.hasVoted) {
-            btn.addEventListener('click', () => {
-              this.castVote(cand.id);
-            });
-          }
-          this.candidateListEl.appendChild(card);
-        }
-      }
-
-      castVote(candidateId) {
-        if (this.hasVoted) return;
-        const cand = this.candidates.find((c) => c.id === candidateId);
-        if (!cand) return;
-        cand.votes += 1;
-        this.hasVoted = true;
-        this.votedCandidateId = candidateId;
-        this.voteStatusEl.textContent = `ステータス: 投票完了（${cand.name} / ${cand.party} に投票しました）`;
-        this.renderCandidates();
-        this.app.showToast(`🗳️ ${cand.name} に電子投票を完了しました`);
-      }
-
-      updateTelemetry() {
-        const snap = this.app.timeSystem.getSnapshot();
-        this.telemetryEl.textContent =
-          `現在時刻: ${snap.formatted}\n` +
-          `基地所在地: ノルディス大陸 N-04 観測基地\n` +
-          `外気温: -38.6℃ / 風速: 北北西 14.2 m/s / 気圧: 984.2 hPa\n` +
-          `氷床コア解析: CORE-N04-118m (CO2: 284ppm / 年代: 約12,400年前)\n` +
-          `主発電機: ${this.app.generatorActive ? '正常稼働 (48.5 kW)' : '待機モード'}\n` +
-          `隊員コンディション: ${this.app.stamina}%`;
-      }
-    }
-
     class InteractivePropSystem {
       constructor(scene, eventBus) {
         this.scene = scene;
@@ -1229,14 +1526,14 @@
         this.raycaster = new THREE.Raycaster();
       }
 
-      register({ id, label, prompt, meshes, action, priority = 0 }) {
+      register({ id, label, prompt, meshes, action }) {
         for (const m of meshes) {
           m.userData.interactiveId = id;
         }
-        this.items.push({ id, label, prompt, meshes, action, priority });
+        this.items.push({ id, label, prompt, meshes, action });
       }
 
-      findInteractable(origin, direction, maxDistance = 3.4) {
+      findInteractable(origin, direction, maxDistance = 3.2) {
         this.raycaster.set(origin, direction);
         this.raycaster.near = 0.1;
         this.raycaster.far = maxDistance;
@@ -1248,28 +1545,12 @@
 
         const hits = this.raycaster.intersectObjects(allMeshes, true);
         if (hits.length > 0) {
-          // 同じ距離付近なら priority が高いもの（PCモニターなど）を優先
-          let chosenId = null;
-          let bestPriority = -999;
-          const firstDist = hits[0].distance;
-
-          for (const hit of hits) {
-            if (hit.distance - firstDist > 0.45) break;
-            let obj = hit.object;
-            while (obj && !obj.userData.interactiveId) {
-              obj = obj.parent;
-            }
-            if (obj && obj.userData.interactiveId) {
-              const found = this.items.find((it) => it.id === obj.userData.interactiveId);
-              if (found && found.priority > bestPriority) {
-                bestPriority = found.priority;
-                chosenId = found.id;
-              }
-            }
+          let obj = hits[0].object;
+          while (obj && !obj.userData.interactiveId) {
+            obj = obj.parent;
           }
-
-          if (chosenId) {
-            const found = this.items.find((it) => it.id === chosenId);
+          if (obj && obj.userData.interactiveId) {
+            const found = this.items.find((it) => it.id === obj.userData.interactiveId);
             if (found) {
               return {
                 type: 'prop',
@@ -1306,17 +1587,14 @@
       }
 
       _isTypingInForm() {
-        const tag = document.activeElement?.tagName;
-        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        const el = document.activeElement;
+        return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
       }
 
       _bindEvents() {
         window.addEventListener('keydown', (e) => {
           if (this._isTypingInForm()) {
-            if (e.code === 'Escape') {
-              document.activeElement.blur();
-              this.eventBus.emit('ui:escape');
-            }
+            if (e.code === 'Escape') this.eventBus.emit('ui:escape');
             return;
           }
 
@@ -1456,8 +1734,6 @@
       }
 
       getMovementInput() {
-        if (this._isTypingInForm()) return { right: 0, forward: 0, isSprinting: false };
-
         let forward = this.moveVector.y;
         let right = this.moveVector.x;
 
@@ -1532,8 +1808,8 @@
         this._syncCamera();
       }
 
-      update(dt, isModalOpen = false) {
-        if (isModalOpen) {
+      update(dt, isUiBlocking = false) {
+        if (isUiBlocking) {
           this.input.consumeLookDelta();
           return;
         }
@@ -1707,22 +1983,34 @@
         group.rotation.y = facingYaw + side * 0.06;
 
         const depthScale = isSprinting ? 1.25 : 1.0;
-        const forefootMesh = new THREE.Mesh(this.forefootGeo, this.snowShadowMat.clone());
+
+        const forefootMat = this.snowShadowMat.clone();
+        const archMat = this.snowShadowMat.clone();
+        const heelMat = this.snowShadowMat.clone();
+
+        const forefootMesh = new THREE.Mesh(this.forefootGeo, forefootMat);
         forefootMesh.position.set(0, 0, 0.075);
         forefootMesh.scale.set(1, depthScale, 1);
 
-        const archMesh = new THREE.Mesh(this.archGeo, this.snowShadowMat.clone());
+        const archMesh = new THREE.Mesh(this.archGeo, archMat);
         archMesh.position.set(side * 0.012, -0.001, -0.02);
         archMesh.scale.set(1, depthScale, 1);
 
-        const heelMesh = new THREE.Mesh(this.heelGeo, this.snowShadowMat.clone());
+        const heelMesh = new THREE.Mesh(this.heelGeo, heelMat);
         heelMesh.position.set(0, 0.001, -0.105);
         heelMesh.scale.set(1, depthScale, 1);
 
         group.add(forefootMesh, archMesh, heelMesh);
         this.scene.add(group);
 
-        this.footprints.push({ group, forefootMesh, archMesh, heelMesh, age: 0, life: 1.0 });
+        this.footprints.push({
+          group,
+          forefootMesh,
+          archMesh,
+          heelMesh,
+          age: 0,
+          life: 1.0
+        });
       }
     }
 
@@ -1733,7 +2021,11 @@
         this.colliders = colliders;
         this.piles = [];
 
-        this.snowMat = new THREE.MeshStandardMaterial({ color: 0xf0f7fc, roughness: 0.85, metalness: 0.02 });
+        this.snowMat = new THREE.MeshStandardMaterial({
+          color: 0xf0f7fc,
+          roughness: 0.85,
+          metalness: 0.02
+        });
         this.clearedPatchMat = new THREE.MeshStandardMaterial({
           color: 0xc2d5e6,
           roughness: 0.9,
@@ -1782,7 +2074,15 @@
           };
           this.colliders.push(collider);
 
-          this.piles.push({ ...cfg, group, moundMesh, patchMesh, collider, progress: 0, cleared: false });
+          this.piles.push({
+            ...cfg,
+            group,
+            moundMesh,
+            patchMesh,
+            collider,
+            progress: 0,
+            cleared: false
+          });
         }
       }
 
@@ -1968,6 +2268,8 @@
 
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 0.24, 16), baseMat);
         base.position.y = 0.12;
+        base.castShadow = true;
+        base.receiveShadow = true;
         poleGroup.add(base);
 
         const poleHeight = 8.4;
@@ -2000,7 +2302,13 @@
         poleGroup.add(this.flagMesh);
 
         this.scene.add(poleGroup);
-        this.colliders.push({ minX: x - 0.5, maxX: x + 0.5, minZ: z - 0.5, maxZ: z + 0.5 });
+
+        this.colliders.push({
+          minX: x - 0.5,
+          maxX: x + 0.5,
+          minZ: z - 0.5,
+          maxZ: z + 0.5
+        });
       }
 
       toggleFlagHoist() {
@@ -2164,7 +2472,11 @@
         if (!door) return null;
         door.isOpen = !door.isOpen;
         door.targetAngle = door.isOpen ? door.openAngle : 0;
-        this.eventBus.emit('door:toggled', { id: door.id, label: door.label, isOpen: door.isOpen });
+        this.eventBus.emit('door:toggled', {
+          id: door.id,
+          label: door.label,
+          isOpen: door.isOpen
+        });
         return door;
       }
 
@@ -2252,16 +2564,19 @@
         basePlatform.receiveShadow = true;
         this.group.add(basePlatform);
 
+        // 北側4室
         this._createRoom({ name: '管理室 (Administration)', x: -18, z: -8, w: 8, d: 8, h: 3.2, doorSide: 'south', doorLabel: '管理室ドア' });
         this._createRoom({ name: '気象観測室 (Meteorology)', x: -9, z: -8, w: 8, d: 8, h: 3.2, doorSide: 'south', doorLabel: '気象観測室ドア' });
         this._createRoom({ name: '研究室 (Research Lab)', x: 0, z: -8, w: 9, d: 8, h: 3.2, doorSide: 'south', doorLabel: '研究室ドア' });
         this._createRoom({ name: '通信室 (Communications)', x: 9.5, z: -8, w: 8, d: 8, h: 3.2, doorSide: 'south', doorLabel: '通信室ドア' });
 
+        // 南側4室
         this._createRoom({ name: '発電室 (Power Plant)', x: -18, z: 8, w: 8, d: 8, h: 3.4, doorSide: 'north', doorLabel: '発電室ドア' });
         this._createRoom({ name: '機械室 (Mechanical)', x: -9, z: 8, w: 8, d: 8, h: 3.4, doorSide: 'north', doorLabel: '機械室ドア' });
         this._createRoom({ name: '居住区 (Quarters)', x: 0, z: 8, w: 9, d: 8, h: 3.0, doorSide: 'north', doorLabel: '居住区ドア' });
         this._createRoom({ name: '食堂 (Mess Hall)', x: 9.5, z: 8, w: 8, d: 8, h: 3.0, doorSide: 'north', doorLabel: '食堂ドア' });
 
+        // 西側倉庫 & 東側格納庫
         this._createRoom({ name: '倉庫 (Storage)', x: -24, z: 0, w: 6, d: 8, h: 3.2, doorSide: 'east', doorLabel: '倉庫ドア' });
         this._createRoom({ name: '整備格納庫 (Hangar)', x: 19, z: 8, w: 10, d: 10, h: 4.2, doorSide: 'west', doorLabel: '整備格納庫ドア' });
 
@@ -2341,7 +2656,7 @@
 
               const isEast = side.key === 'east';
               const hingeX = side.cx + (isEast ? 0.14 : -0.14);
-              const hingeZ = isEast ? side.cz + doorWidth * 0.5 : side.cz - doorWidth * 0.5;
+              const hingeZ = side.cz + (isEast ? doorWidth * 0.5 : -doorWidth * 0.5);
               const doorRotY = isEast ? -Math.PI * 0.5 : Math.PI * 0.5;
 
               this.doorSystem.createDoor({
@@ -2381,57 +2696,60 @@
       _buildDetailedFurnishings() {
         const y0 = 0.16;
 
-        // 1. 管理室：指揮PCデスク
+        // 1. 管理室PCデスク（メール・在外投票・基地OS対応）
         this._createDeskWithMonitors({
           id: 'admin_desk',
-          title: '管理室ワークステーション PC',
+          title: 'COMMAND & ADMINISTRATION PC',
           x: -19.5, z: -10.3, w: 2.4, d: 0.95, y0,
-          screenTitle: 'WORKSTATION OS v4.2',
+          defaultTab: 'mail',
+          screenTitle: 'A.N.A.P.O.E. MAIL & VOTE',
           screenLines: [
-            'APPS: [MAIL] [E-VOTE] [WEB-NET]',
-            'SATELLITE LINK: ONLINE (-62 dBm)',
-            'PRESS [E] ON MONITOR TO BOOT OS',
-            'BASE N-04 // ATLANTIS NAVY'
+            'USER: OBSERVER-N04',
+            'SATCOM: CONNECTED (PORT ATLANTIS)',
+            'UNREAD MAIL: 2 | BALLOT: OPEN',
+            'PRESS [E] TO OPEN WORKSTATION'
           ]
         });
         this._createChair('chair_admin_1', -19.5, -9.35, y0, Math.PI);
 
-        // 2. 気象観測室：気象解析PCコンソール
+        // 2. 気象観測室コンソール（音響観測・気象テレメトリ対応）
         this._createLabBench({
           id: 'meteo_bench',
-          title: '気象観測PCコンソール',
+          title: 'ACOUSTIC & METEO WORKSTATION',
           x: -9.0, z: -10.5, w: 3.2, d: 1.05, y0,
-          mode: 'meteo'
+          mode: 'meteo',
+          defaultTab: 'acoustic'
         });
         this._createChair('chair_meteo_1', -9.8, -9.45, y0, Math.PI);
         this._createChair('chair_meteo_2', -8.2, -9.45, y0, Math.PI);
 
-        // 3. 研究室：研究分析PCベンチ
+        // 3. 研究室：氷床コア分析PC（氷床研究タブ直通）
         this._createLabBench({
           id: 'research_bench',
-          title: '研究室分析PCターミナル',
+          title: 'ICE CORE RESEARCH WORKSTATION',
           x: 0.0, z: -10.5, w: 3.6, d: 1.15, y0,
-          mode: 'lab'
+          mode: 'lab',
+          defaultTab: 'ice'
         });
         this._createChair('chair_lab_1', -1.0, -9.4, y0, Math.PI);
         this._createChair('chair_lab_2', 1.0, -9.4, y0, Math.PI);
 
-        // 4. 通信室：衛星通信ラック2基
-        this._createServerRack('comm_rack_1', 'SATCOM UPLINK RACK A', 11.0, -10.6, y0);
-        this._createServerRack('comm_rack_2', 'HF/VHF RELAY RACK B', 12.4, -10.6, y0);
+        // 4. 通信室：衛星通信ラック2基（メール・在外投票アップリンク）
+        this._createServerRack('comm_rack_1', 'SATCOM MAIL & BALLOT RELAY A', 11.0, -10.6, y0);
+        this._createServerRack('comm_rack_2', 'HYDROPHONE TELEMETRY RACK B', 12.4, -10.6, y0);
 
-        // 5. 発電室：ディーゼル発電ユニット2基
+        // 5. 発電室
         this._createGeneratorUnit('gen_unit_1', 'MAIN DIESEL GENERATOR #1', -19.6, 9.6, y0);
         this._createGeneratorUnit('gen_unit_2', 'BACKUP GENERATOR #2', -16.2, 9.6, y0);
 
-        // 6. 機械室：加圧貯水ボイラータンク
+        // 6. 機械室
         this._createWaterTank('water_tank_1', 'THERMAL WATER & BOILER TANK', -9.0, 9.8, y0);
 
-        // 7. 居住区：ベッド2台
+        // 7. 居住区（私物ノートPC付きベッドサイドも操作可能）
         this._createBed('bed_1', '隊員用ベッド A', -2.3, 9.8, y0, Math.PI);
         this._createBed('bed_2', '隊員用ベッド B', 2.3, 9.8, y0, Math.PI);
 
-        // 8. 食堂：ダイニングテーブル＋椅子4脚＋キッチン
+        // 8. 食堂
         this._createDiningTable('dining_table', 9.5, 8.8, 2.8, 1.1, y0);
         this._createChair('chair_mess_n1', 8.6, 7.85, y0, 0);
         this._createChair('chair_mess_n2', 10.4, 7.85, y0, 0);
@@ -2439,20 +2757,21 @@
         this._createChair('chair_mess_s2', 10.4, 9.75, y0, Math.PI);
         this._createKitchenCounter('kitchen_main', 11.2, 11.2, y0);
 
-        // 9. 倉庫：多段ラック2基
+        // 9. 倉庫
         this._createStorageRack('storage_rack_1', '極地装備・食糧ラック A', -25.8, -1.6, y0);
         this._createStorageRack('storage_rack_2', '観測機材・予備部品ラック B', -25.8, 1.8, y0);
 
-        // 10. 整備格納庫：重整備ワークベンチ
+        // 10. 整備格納庫
         this._createLabBench({
           id: 'hangar_bench',
-          title: '格納庫整備PCターミナル',
+          title: 'SNOWCAT DIAGNOSTIC TERMINAL',
           x: 21.5, z: 10.6, w: 3.4, d: 1.2, y0,
-          mode: 'hangar'
+          mode: 'hangar',
+          defaultTab: 'station'
         });
       }
 
-      _createDeskWithMonitors({ id, title, x, z, w, d, y0, screenTitle, screenLines }) {
+      _createDeskWithMonitors({ id, title, x, z, w, d, y0, defaultTab, screenTitle, screenLines }) {
         const g = new THREE.Group();
         g.position.set(x, y0, z);
 
@@ -2468,6 +2787,7 @@
           for (const sz of [-1, 1]) {
             const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
             leg.position.set(sx * (w * 0.45), (topH - 0.03) * 0.5, sz * (d * 0.42));
+            leg.castShadow = true;
             g.add(leg);
           }
         }
@@ -2477,36 +2797,37 @@
           map: screenTex,
           emissiveMap: screenTex,
           emissive: 0xffffff,
-          emissiveIntensity: 0.72,
+          emissiveIntensity: 0.7,
           roughness: 0.2
         });
 
-        const monitorMeshes = [];
         for (let i = 0; i < 2; i++) {
-          const mx = (i - 0.5) * 0.72;
+          const mx = (i - 0.5) * 0.68;
           const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), this.darkMetalMat);
-          stand.position.set(mx, topH + 0.11, -d * 0.2);
+          stand.position.set(mx, topH + 0.11, -d * 0.22);
           g.add(stand);
 
-          const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.4, 0.05), this.darkMetalMat);
-          bezel.position.set(mx, topH + 0.35, -d * 0.2);
+          const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.36, 0.04), this.darkMetalMat);
+          bezel.position.set(mx, topH + 0.33, -d * 0.22);
           g.add(bezel);
-          monitorMeshes.push(bezel);
 
-          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.34), screenMat);
-          screen.position.set(mx, topH + 0.35, -d * 0.2 + 0.028);
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.3), screenMat);
+          screen.position.set(mx, topH + 0.33, -d * 0.22 + 0.022);
           g.add(screen);
-          monitorMeshes.push(screen);
         }
 
-        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.16), this.darkMetalMat);
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.15), this.darkMetalMat);
         kb.position.set(-0.2, topH + 0.04, 0.14);
         g.add(kb);
-        monitorMeshes.push(kb);
 
         const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.11), this.steelMat);
         mouse.position.set(0.14, topH + 0.04, 0.14);
         g.add(mouse);
+
+        const binder = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.32), this.hazardMat);
+        binder.position.set(0.75, topH + 0.045, 0.1);
+        binder.rotation.y = 0.2;
+        g.add(binder);
 
         this.scene.add(g);
         this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
@@ -2514,16 +2835,15 @@
         this.propSystem.register({
           id,
           label: title,
-          prompt: `[E] PCを起動する（メール・電子投票・インターネット）`,
-          meshes: monitorMeshes,
-          priority: 10,
+          prompt: '[E] PC端末を起動する（メール・電子投票・研究解析）',
+          meshes: [g],
           action: () => {
-            this.app.workstationOS.open(title, 'mail');
+            this.app.workstationOS.open(defaultTab, `A.N.A.P.O.E. WORKSTATION OS // ${title}`);
           }
         });
       }
 
-      _createLabBench({ id, title, x, z, w, d, y0, mode }) {
+      _createLabBench({ id, title, x, z, w, d, y0, mode, defaultTab = 'ice' }) {
         const g = new THREE.Group();
         g.position.set(x, y0, z);
 
@@ -2538,34 +2858,47 @@
         for (const sx of [-1, 1]) {
           const frame = new THREE.Mesh(sideGeo, this.darkMetalMat);
           frame.position.set(sx * (w * 0.45), (benchH - 0.03) * 0.5, 0);
+          frame.castShadow = true;
           g.add(frame);
         }
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(w * 0.88, 0.04, d * 0.75), this.darkMetalMat);
+        shelf.position.y = 0.24;
+        g.add(shelf);
 
         const screenTex = TextureFactory.createMonitorScreenTexture(
-          mode === 'meteo' ? 'METEO PC OS' : mode === 'lab' ? 'LAB PC OS' : 'HANGAR PC OS',
-          ['[E] OPEN WORKSTATION OS', 'MAIL / E-VOTE / WEB-NET', 'TELEMETRY LINK: ACTIVE', 'READY FOR INPUT']
+          mode === 'meteo' ? 'ACOUSTIC & RADAR' : mode === 'lab' ? 'ICE CORE LAB OS' : 'STATION TELEMETRY',
+          mode === 'meteo'
+            ? ['HYDROPHONE CH1-3: ONLINE', 'CALVING WAVE: 118.4 dB', 'WIND: 14.2 m/s | TEMP: -38.6 C', 'PRESS [E] TO ANALYZE']
+            : mode === 'lab'
+              ? ['SAMPLE: CORE-N04-118m', 'CO2: 242 ppm | d18O: -43.8', 'LASER SPECTROMETER: READY', 'PRESS [E] TO OPEN LAB OS']
+              : ['SNOWCAT-01: BATTERY 98%', 'STATION HEAT: +21.4 C', 'ALL SYSTEMS NOMINAL', 'PRESS [E] TO OPEN OS']
         );
         const screenMat = new THREE.MeshStandardMaterial({
           map: screenTex,
           emissiveMap: screenTex,
           emissive: 0xffffff,
-          emissiveIntensity: 0.72
+          emissiveIntensity: 0.7
         });
 
-        const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.4, 0.05), this.darkMetalMat);
-        monitor.position.set(-w * 0.25, benchH + 0.28, -d * 0.22);
+        const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.36, 0.05), this.darkMetalMat);
+        monitor.position.set(-w * 0.25, benchH + 0.26, -d * 0.24);
         g.add(monitor);
-        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.34), screenMat);
-        screen.position.set(-w * 0.25, benchH + 0.28, -d * 0.22 + 0.028);
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.3), screenMat);
+        screen.position.set(-w * 0.25, benchH + 0.26, -d * 0.24 + 0.028);
         g.add(screen);
 
-        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.15), this.darkMetalMat);
+        const analyzer = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.38), this.wallMat);
+        analyzer.position.set(w * 0.16, benchH + 0.18, -0.05);
+        analyzer.castShadow = true;
+        g.add(analyzer);
+
+        const scopeBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.28, 12), this.darkMetalMat);
+        scopeBase.position.set(w * 0.36, benchH + 0.17, 0.08);
+        g.add(scopeBase);
+
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.14), this.darkMetalMat);
         kb.position.set(-w * 0.25, benchH + 0.04, 0.16);
         g.add(kb);
-
-        const analyzer = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.38), this.wallMat);
-        analyzer.position.set(w * 0.18, benchH + 0.18, -0.05);
-        g.add(analyzer);
 
         this.scene.add(g);
         this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
@@ -2573,12 +2906,15 @@
         this.propSystem.register({
           id,
           label: title,
-          prompt: `[E] ${title} を起動する（メール・投票・ネット）`,
-          meshes: [monitor, screen, kb],
-          priority: 10,
+          prompt:
+            mode === 'meteo'
+              ? '[E] 音響観測・気象解析PCを起動する'
+              : mode === 'lab'
+                ? '[E] 氷床コア専門研究PCを起動する'
+                : '[E] 基地・整備ステータスPCを起動する',
+          meshes: [g],
           action: () => {
-            const initialTab = mode === 'meteo' || mode === 'lab' ? 'status' : 'browser';
-            this.app.workstationOS.open(title, initialTab);
+            this.app.workstationOS.open(defaultTab, `A.N.A.P.O.E. WORKSTATION OS // ${title}`);
           }
         });
       }
@@ -2622,7 +2958,6 @@
           label: '椅子',
           prompt: () => (this.app.player.seatedState ? '[E] 椅子から立ち上がる' : '[E] 椅子に座る'),
           meshes: [g],
-          priority: 1,
           action: () => {
             if (this.app.player.seatedState) {
               this.app.player.standUp();
@@ -2630,7 +2965,7 @@
             } else {
               const seatEyePos = new THREE.Vector3(x, y0 + 1.18, z);
               this.app.player.sitOrLie(seatEyePos, rotY + Math.PI, '椅子');
-              this.app.showToast('椅子に座りました（そのまま正面のPCも操作できます）');
+              this.app.showToast('椅子に座りました（移動または [E] で立ち上がります）');
             }
           }
         });
@@ -2671,7 +3006,6 @@
           label: 'ダイニングテーブル',
           prompt: '[E] テーブルで温かいコーヒーを飲む',
           meshes: [g],
-          priority: 2,
           action: () => {
             this.app.recoverStamina(15);
             this.app.showToast('温かいコーヒーを飲み、体が温まりました (+15%)');
@@ -2689,6 +3023,7 @@
 
         const cabinet = new THREE.Mesh(new THREE.BoxGeometry(w, h - 0.05, d), this.steelMat);
         cabinet.position.y = (h - 0.05) * 0.5;
+        cabinet.castShadow = true;
         g.add(cabinet);
 
         const counterTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.05, d + 0.04), this.darkMetalMat);
@@ -2703,13 +3038,29 @@
         faucetStem.position.set(-0.6, h + 0.13, 0.24);
         g.add(faucetStem);
 
+        const faucetSpout = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.16), this.steelMat);
+        faucetSpout.position.set(-0.6, h + 0.25, 0.16);
+        g.add(faucetSpout);
+
+        const burnerMat = new THREE.MeshStandardMaterial({ color: 0x181c20, roughness: 0.3 });
+        for (const bx of [0.32, 0.82]) {
+          const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 16), burnerMat);
+          burner.position.set(bx, h + 0.01, 0);
+          g.add(burner);
+        }
+
         const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.14, 16), this.steelMat);
         pot.position.set(0.82, h + 0.09, 0);
+        pot.castShadow = true;
         g.add(pot);
 
         const hood = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.65), this.steelMat);
         hood.position.set(0.55, h + 1.18, 0.05);
         g.add(hood);
+
+        const duct = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.85, 0.32), this.darkMetalMat);
+        duct.position.set(0.55, h + 1.65, 0.12);
+        g.add(duct);
 
         this.scene.add(g);
         this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
@@ -2719,7 +3070,6 @@
           label: 'キッチン設備',
           prompt: '[E] キッチンで温かい配給食を調理する',
           meshes: [g],
-          priority: 2,
           action: () => {
             this.app.recoverStamina(35);
             this.app.showToast('温かいシチューを調理して食事しました (体調 +35%)');
@@ -2737,18 +3087,22 @@
 
         const frame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.24, l), this.woodMat);
         frame.position.y = 0.12;
+        frame.castShadow = true;
         g.add(frame);
 
         const headboard = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, 0.08), this.woodMat);
         headboard.position.set(0, 0.425, -l * 0.48);
+        headboard.castShadow = true;
         g.add(headboard);
 
         const mattress = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, 0.18, l - 0.12), this.fabricMat);
         mattress.position.set(0, 0.33, 0.02);
+        mattress.castShadow = true;
         g.add(mattress);
 
         const blanket = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, 0.06, l * 0.62), this.blanketMat);
         blanket.position.set(0, 0.43, l * 0.16);
+        blanket.castShadow = true;
         g.add(blanket);
 
         const pillowMat = new THREE.MeshStandardMaterial({ color: 0xeff4f9, roughness: 0.8 });
@@ -2764,7 +3118,6 @@
           label,
           prompt: '[E] ベッドで仮眠・休息する（2時間経過・体調全快）',
           meshes: [g],
-          priority: 2,
           action: () => {
             this.app.timeSystem.advanceHours(2);
             this.app.recoverStamina(100);
@@ -2783,9 +3136,12 @@
 
         const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.darkMetalMat);
         body.position.y = h * 0.5;
+        body.castShadow = true;
         g.add(body);
 
         const ledGreen = new THREE.MeshStandardMaterial({ color: 0x4be09b, emissive: 0x29b875, emissiveIntensity: 1.0 });
+        const ledAmber = new THREE.MeshStandardMaterial({ color: 0xf5b041, emissive: 0xd68910, emissiveIntensity: 1.0 });
+
         for (let i = 0; i < 5; i++) {
           const bayY = 0.35 + i * 0.32;
           const bay = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.2, 0.03), this.steelMat);
@@ -2795,6 +3151,10 @@
           const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.02), ledGreen);
           led1.position.set(w * 0.32, bayY + 0.04, d * 0.5 + 0.03);
           g.add(led1);
+
+          const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.02), i % 2 === 0 ? ledGreen : ledAmber);
+          led2.position.set(w * 0.24, bayY + 0.04, d * 0.5 + 0.03);
+          g.add(led2);
         }
 
         this.scene.add(g);
@@ -2803,16 +3163,10 @@
         this.propSystem.register({
           id,
           label: title,
-          prompt: `[E] 通信ラックを操作する (${title})`,
+          prompt: '[E] 衛星通信端末を開く（本国メール・電子投票）',
           meshes: [g],
-          priority: 2,
           action: () => {
-            this.app.openDeviceModal(
-              `衛星通信システム (${title})`,
-              `アップリンク周波数: 14.25 GHz (Ku-Band)\n信号強度: -64 dBm (リンク確立済)\n本国メール・電子投票サーバーとの暗号化通信: 正常`,
-              'テスト信号を発信',
-              () => this.app.showToast('司令部へのPing応答を確認しました (RTT: 412ms)')
-            );
+            this.app.workstationOS.open('mail', `SATCOM TERMINAL // ${title}`);
           }
         });
       }
@@ -2831,15 +3185,30 @@
 
         const housing = new THREE.Mesh(new THREE.BoxGeometry(w, h - 0.14, d), this.steelMat);
         housing.position.y = 0.14 + (h - 0.14) * 0.5;
+        housing.castShadow = true;
         g.add(housing);
 
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.12, d + 0.02), this.hazardMat);
         stripe.position.y = 0.34;
         g.add(stripe);
 
+        for (let i = -2; i <= 2; i++) {
+          const louver = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.55, d * 0.65), this.darkMetalMat);
+          louver.position.set(-w * 0.5 - 0.01, 0.85, i * 0.14);
+          g.add(louver);
+        }
+
         const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.72, 12), this.darkMetalMat);
         exhaust.position.set(-w * 0.25, h + 0.28, -d * 0.2);
+        exhaust.castShadow = true;
         g.add(exhaust);
+
+        const screenTex = TextureFactory.createMonitorScreenTexture('GENERATOR', ['OUTPUT: 48.5 kW', 'FREQ: 60.0 Hz', 'COOLANT: 78 C', 'FUEL: 88%']);
+        const ctrlMat = new THREE.MeshStandardMaterial({ map: screenTex, emissiveMap: screenTex, emissive: 0xffffff, emissiveIntensity: 0.7 });
+        const ctrlPanel = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.06), ctrlMat);
+        ctrlPanel.position.set(w * 0.28, h * 0.64, -d * 0.5 - 0.02);
+        ctrlPanel.rotation.y = Math.PI;
+        g.add(ctrlPanel);
 
         this.scene.add(g);
         this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
@@ -2849,7 +3218,6 @@
           label: title,
           prompt: `[E] 発電機を点検・操作する (${title})`,
           meshes: [g],
-          priority: 2,
           action: () => {
             this.app.toggleGeneratorState();
           }
@@ -2863,6 +3231,7 @@
         const tankMat = new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.35, metalness: 0.6 });
         const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 1.85, 24), tankMat);
         cyl.position.y = 1.12;
+        cyl.castShadow = true;
         g.add(cyl);
 
         const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.82, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), tankMat);
@@ -2879,6 +3248,15 @@
         valve.rotation.y = Math.PI * 0.5;
         g.add(valve);
 
+        const legGeo = new THREE.BoxGeometry(0.08, 0.2, 0.08);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
+            leg.position.set(sx * 0.55, 0.1, sz * 0.55);
+            g.add(leg);
+          }
+        }
+
         this.scene.add(g);
         this.colliders.push({ minX: x - 0.9, maxX: x + 0.95, minZ: z - 0.85, maxZ: z + 0.85 });
 
@@ -2887,7 +3265,6 @@
           label: title,
           prompt: '[E] 加圧貯水ボイラーの圧力・バルブを点検する',
           meshes: [g],
-          priority: 2,
           action: () => {
             this.app.openDeviceModal(
               '加圧貯水・融雪ボイラー (MECHANICAL)',
@@ -2912,6 +3289,7 @@
           for (const sz of [-1, 1]) {
             const post = new THREE.Mesh(postGeo, this.darkMetalMat);
             post.position.set(sx * (w * 0.45), h * 0.5, sz * (d * 0.45));
+            post.castShadow = true;
             g.add(post);
           }
         }
@@ -2920,12 +3298,18 @@
         for (const sy of [0.42, 1.04, 1.66]) {
           const shelf = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), this.steelMat);
           shelf.position.y = sy;
+          shelf.castShadow = true;
           g.add(shelf);
 
           for (const cz of [-0.55, 0.52]) {
             const crate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.72), crateMat);
             crate.position.set(0, sy + 0.2, cz);
+            crate.castShadow = true;
             g.add(crate);
+
+            const tag = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.24), this.hazardMat);
+            tag.position.set(0.315, sy + 0.22, cz);
+            g.add(tag);
           }
         }
 
@@ -2937,7 +3321,6 @@
           label: title,
           prompt: `[E] ${title} を点検する`,
           meshes: [g],
-          priority: 2,
           action: () => {
             this.app.openDeviceModal(
               `備蓄物資ラック (${title})`,
@@ -2963,35 +3346,45 @@
       _buildOutdoorObservationDeck(cx, cz) {
         const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.24, 7), this.accentWallMat);
         deck.position.set(cx, 0.12, cz);
+        deck.receiveShadow = true;
         this.group.add(deck);
 
         const mastGroup = new THREE.Group();
         mastGroup.position.set(cx + 2.2, 0.24, cz - 2.2);
 
+        const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.1, 0.7), this.darkMetalMat);
+        basePlate.position.y = 0.05;
+        mastGroup.add(basePlate);
+
         const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.8, 12), this.steelMat);
         mast.position.y = 2.5;
+        mast.castShadow = true;
         mastGroup.add(mast);
+
+        const crossArm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.08), this.steelMat);
+        crossArm.position.y = 4.3;
+        mastGroup.add(crossArm);
 
         const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.3), this.wallMat);
         sensorBox.position.set(0, 2.4, 0.18);
         mastGroup.add(sensorBox);
 
         this.group.add(mastGroup);
-        this.colliders.push({ minX: cx + 1.85, maxX: cx + 2.55, minZ: cz - 2.55, maxZ: cz - 1.85 });
+
+        this.colliders.push({
+          minX: cx + 1.85,
+          maxX: cx + 2.55,
+          minZ: cz - 2.55,
+          maxZ: cz - 1.85
+        });
 
         this.propSystem.register({
           id: 'outdoor_weather_mast',
           label: '屋外気象観測マスト',
-          prompt: '[E] 屋外気象観測センサーを操作する',
+          prompt: '[E] 屋外気象・音響観測テレメトリを開く',
           meshes: [mastGroup],
-          priority: 2,
           action: () => {
-            this.app.openDeviceModal(
-              '屋外自動気象観測装置 (AWS-N04)',
-              `超音波風速計: 正常 (14.2 m/s)\n白金測温抵抗体: -38.6℃\n積雪深レーザー計: 142 cm\n太陽光パネル充電電流: +2.4 A`,
-              'センサー零点校正を実行',
-              () => this.app.showToast('屋外気象センサーの零点校正が完了しました')
-            );
+            this.app.workstationOS.open('acoustic', 'OUTDOOR SENSOR TELEMETRY // AWS-N04');
           }
         });
       }
@@ -3062,7 +3455,7 @@
 
         this.colliders = [];
         this.timeSystem = new TimeSystem(this.eventBus);
-        this.workstationOS = new WorkstationOS(this);
+        this.workstationOS = new StationWorkstationOS(this);
         this.environment = new EnvironmentSystem(this.scene, this.eventBus, flagTexture, snowBumpTex, this.colliders);
         this.doorSystem = new DoorSystem(this.scene, this.eventBus);
         this.propSystem = new InteractivePropSystem(this.scene, this.eventBus);
@@ -3097,10 +3490,7 @@
         this.player = new FirstPersonController(this.camera, this.inputManager, collisionSystem);
 
         this.eventBus.on('input:interact', () => {
-          if (this.workstationOS.isOpen()) {
-            this.workstationOS.close();
-            return;
-          }
+          if (this.workstationOS.isOpen) return;
           if (!this.modalEl.classList.contains('hidden')) {
             this.closeDeviceModal();
             return;
@@ -3119,12 +3509,15 @@
         });
 
         this.eventBus.on('shovel:used', ({ label, progress, cleared }) => {
-          if (cleared) this.showToast(`${label} の除雪が完了しました`);
-          else this.showToast(`${label} を除雪中 (${Math.round(progress * 100)}%)`);
+          if (cleared) {
+            this.showToast(`${label} の除雪が完了しました`);
+          } else {
+            this.showToast(`${label} を除雪中 (${Math.round(progress * 100)}%)`);
+          }
         });
 
         this.eventBus.on('ui:escape', () => {
-          if (this.workstationOS.isOpen()) {
+          if (this.workstationOS.isOpen) {
             this.workstationOS.close();
           } else if (!this.modalEl.classList.contains('hidden')) {
             this.closeDeviceModal();
@@ -3163,7 +3556,9 @@
         if (this.modalExecBtn) {
           this.modalExecBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (typeof this._modalCallback === 'function') this._modalCallback();
+            if (typeof this._modalCallback === 'function') {
+              this._modalCallback();
+            }
             this.closeDeviceModal();
           });
         }
@@ -3241,7 +3636,7 @@
           }
         }
 
-        if (px >= 14.5 && x <= 21.5 && pz >= -19.5 && pz <= -12.5) {
+        if (px >= 14.5 && px <= 21.5 && pz >= -19.5 && pz <= -12.5) {
           this.locationEl.textContent = '現在地: 屋外観測所デッキ (Outdoor Deck)';
           return;
         }
@@ -3255,14 +3650,14 @@
       }
 
       _updateInteractionPrompt() {
-        if (this.workstationOS.isOpen() || !this.modalEl.classList.contains('hidden')) {
+        if (this.workstationOS.isOpen || !this.modalEl.classList.contains('hidden')) {
           this.promptEl.classList.add('hidden');
           return;
         }
 
         const { origin, dir } = this.player.getForwardRay();
         const doorTarget = this.doorSystem.findInteractable(origin, dir, 3.0);
-        const propTarget = this.propSystem.findInteractable(origin, dir, 3.4);
+        const propTarget = this.propSystem.findInteractable(origin, dir, 3.2);
         const flagTarget = this.environment.findInteractable(origin, dir, 3.8);
         const shovelTarget = this.shovelSystem.findInteractable(origin, dir, 3.6);
         const target = doorTarget || propTarget || flagTarget || shovelTarget;
@@ -3300,13 +3695,13 @@
         this.lastClock = now;
         this.elapsedSec += dt;
 
-        const isModalOpen = this.workstationOS.isOpen() || !this.modalEl.classList.contains('hidden');
+        const isUiBlocking = this.workstationOS.isOpen || !this.modalEl.classList.contains('hidden');
 
         this.timeSystem.update(dt);
         const snap = this.timeSystem.getSnapshot();
         this.environment.updateByTime(snap.normalizedDay, this.elapsedSec, dt);
 
-        this.player.update(dt, isModalOpen);
+        this.player.update(dt, isUiBlocking);
         this.doorSystem.update(dt);
         this.footprintSystem.update(dt, this.player, this.shovelSystem.piles);
 
