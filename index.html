@@ -68,7 +68,7 @@
     #hud-top-left {
       top: calc(12px + var(--safe-top));
       left: calc(12px + var(--safe-left));
-      max-width: min(390px, calc(100vw - 170px));
+      max-width: min(410px, calc(100vw - 180px));
     }
 
     .org-tag {
@@ -114,6 +114,13 @@
       gap: 8px;
     }
 
+    .top-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .phase-badge {
       font-size: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -124,7 +131,7 @@
       background: rgba(90, 184, 235, 0.18);
       border: 1px solid rgba(90, 184, 235, 0.45);
       color: var(--text-main);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -143,6 +150,11 @@
     .hud-btn.success {
       background: rgba(34, 139, 94, 0.85);
       border-color: #6ee7b7;
+    }
+
+    .hud-btn.warn {
+      background: rgba(204, 118, 32, 0.85);
+      border-color: #fcd34d;
     }
 
     #crosshair {
@@ -177,7 +189,7 @@
     }
 
     #help-panel {
-      top: calc(74px + var(--safe-top));
+      top: calc(82px + var(--safe-top));
       right: calc(12px + var(--safe-right));
       width: min(360px, calc(100vw - 24px));
       z-index: 20;
@@ -195,7 +207,6 @@
       padding-left: 16px;
     }
 
-    /* 簡易設備モーダル */
     #device-modal {
       position: fixed;
       top: 50%;
@@ -239,9 +250,7 @@
       gap: 10px;
     }
 
-    /* ============================================================
-       PC 統合ワークステーション OS ウィンドウ
-       ============================================================ */
+    /* PC 統合ワークステーション OS */
     #pc-os-overlay {
       position: fixed;
       inset: 0;
@@ -255,8 +264,8 @@
     }
 
     #pc-os-window {
-      width: min(920px, 100%);
-      height: min(640px, 100%);
+      width: min(940px, 100%);
+      height: min(650px, 100%);
       background: #0b1520;
       border: 1.5px solid #4ca3d6;
       border-radius: 10px;
@@ -301,7 +310,7 @@
       background: rgba(25, 43, 62, 0.7);
       border: 1px solid rgba(154, 192, 222, 0.28);
       color: #c7d9e8;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -376,7 +385,7 @@
     }
 
     .pc-textarea {
-      min-height: 92px;
+      min-height: 88px;
       resize: vertical;
     }
 
@@ -398,7 +407,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 10px;
+      padding: 9px;
       border: 1px solid rgba(154, 192, 222, 0.25);
       border-radius: 6px;
       margin-bottom: 8px;
@@ -424,11 +433,34 @@
 
     #acoustic-canvas {
       width: 100%;
-      height: 150px;
+      height: 145px;
       background: #050c14;
       border: 1px solid rgba(90, 184, 235, 0.35);
       border-radius: 6px;
       display: block;
+    }
+
+    .camp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .camp-chip {
+      background: rgba(12, 24, 36, 0.9);
+      border: 1px solid rgba(154, 192, 222, 0.3);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #dcebf7;
+      text-align: left;
+    }
+
+    .camp-chip:hover {
+      border-color: #5ab8eb;
+      background: rgba(26, 54, 82, 0.9);
     }
 
     #toast-container {
@@ -556,13 +588,16 @@
       <div class="org-tag">ATLANTIS NAVY // A.N.A.P.O.E.</div>
       <div id="station-name" class="station-title">N-04 OBSERVATION STATION</div>
       <div id="sim-clock" class="clock-text">DAY 001 | 08:00:00</div>
-      <div id="location-indicator" class="location-text">現在地: 屋外 (NORDIS CONTINENT)</div>
-      <div id="env-status" class="env-subtext">旗: 掲揚中 | 発電: 稼働中 | 体調: 100%</div>
+      <div id="location-indicator" class="location-text">現在地: 初期地点 (INITIAL SPAWN)</div>
+      <div id="env-status" class="env-subtext">天候: 降雪 | 旗: 掲揚中 | 体調: 100%</div>
     </header>
 
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">BUILD: PHASE 2.5 (A.N.A.P.O.E. STATION OS)</div>
-      <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
+      <div class="phase-badge">MAP: IMG_1974 (500M GRID) + SNOW/BLIZZARD</div>
+      <div class="top-btn-row">
+        <button id="btn-cycle-weather" type="button" class="hud-btn warn">天候切替</button>
+        <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
+      </div>
     </aside>
 
     <div id="crosshair" aria-hidden="true"></div>
@@ -573,13 +608,12 @@
       <ul>
         <li><strong>PC移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
         <li><strong>PC視点</strong>: 画面クリックでマウス視点ロック / Escで解除</li>
+        <li><strong>天候切替</strong>: 右上の「天候切替」で「降雪 → 吹雪 → 晴天」を切替</li>
         <li><strong>PC端末起動</strong>: デスクのPC・研究端末・通信ラックを見て [E] または INTERACT</li>
-        <li><strong>搭載アプリ</strong>: 本国メール送信 / 在外電子投票 / 氷床コア分析 / 音響観測解析</li>
-        <li><strong>椅子・ベッド・キッチン</strong>: 近づいて [E] で着席・仮眠・調理</li>
+        <li><strong>マップ・キャンプ A〜U</strong>: PCの「ワールドマップ / A〜U」タブで確認＆移動</li>
       </ul>
     </section>
 
-    <!-- 設備単体用簡易モーダル -->
     <section id="device-modal" class="hidden" role="dialog" aria-modal="true">
       <div id="device-modal-header">
         <div id="device-modal-title">DEVICE TERMINAL</div>
@@ -597,17 +631,18 @@
       <div id="pc-os-window">
         <div id="pc-os-titlebar">
           <div>
-            <div id="pc-os-terminal-name" class="pc-os-brand">A.N.A.P.O.E. WORKSTATION OS v2.4 // N-04</div>
-            <div id="pc-os-status-line" class="pc-os-sub">SATCOM UPLINK: ACTIVE (-62 dBm) | ENCRYPTION: AES-256-POLAR</div>
+            <div id="pc-os-terminal-name" class="pc-os-brand">A.N.A.P.O.E. WORKSTATION OS v2.5</div>
+            <div id="pc-os-status-line" class="pc-os-sub">WORLD GRID: 500,000,000 x 500,000,000 | CAMPS: A-U (21 SITES)</div>
           </div>
           <button id="btn-close-pc-os" type="button" class="hud-btn">PCを終了する [Esc]</button>
         </div>
 
         <nav id="pc-os-tabs">
-          <button type="button" class="pc-tab-btn active" data-tab="mail">📧 本国メール (家族・友人)</button>
-          <button type="button" class="pc-tab-btn" data-tab="vote">🗳️ 在外電子投票 (本国選挙)</button>
+          <button type="button" class="pc-tab-btn active" data-tab="mail">📧 本国メール</button>
+          <button type="button" class="pc-tab-btn" data-tab="vote">🗳️ 在外電子投票</button>
           <button type="button" class="pc-tab-btn" data-tab="ice">🧊 氷床コア専門研究</button>
           <button type="button" class="pc-tab-btn" data-tab="acoustic">📡 音響観測・波形解析</button>
+          <button type="button" class="pc-tab-btn" data-tab="map">🗺️ ワールドマップ (A〜U)</button>
           <button type="button" class="pc-tab-btn" data-tab="station">🖥️ 基地・気象テレメトリ</button>
         </nav>
 
@@ -635,6 +670,137 @@
 
   <script type="module">
     import * as THREE from 'three';
+
+    /**
+     * IMG_1974.png 準拠ワールドマップ定義（正規化座標 u, v: 0.0〜1.0）
+     * u: 左(0) -> 右(1), v: 上(0) -> 下(1)
+     * 3Dワールド座標へ変換: wx = (u - 0.5) * WORLD_SPAN, wz = (v - 0.5) * WORLD_SPAN
+     */
+    const WORLD_MAP_DATA = {
+      gridScaleLabel: '500000000 x 500000000',
+      worldSpan: 420,
+      initialSpawn: { u: 0.273, v: 0.246, label: '初期地点 (INITIAL)' },
+      mainContinent: {
+        name: '主大陸 (MAINLAND)',
+        area: '985,000',
+        polygon: [
+          [0.273, 0.246], // 初期地点（左上半島先端）
+          [0.295, 0.268],
+          [0.335, 0.272],
+          [0.365, 0.242],
+          [0.395, 0.212],
+          [0.440, 0.205],
+          [0.485, 0.212],
+          [0.520, 0.232],
+          [0.545, 0.275],
+          [0.552, 0.325],
+          [0.578, 0.368],
+          [0.575, 0.415],
+          [0.558, 0.455],
+          [0.545, 0.495],
+          [0.525, 0.528],
+          [0.495, 0.545],
+          [0.465, 0.542],
+          [0.435, 0.515],
+          [0.405, 0.505],
+          [0.370, 0.498],
+          [0.335, 0.482],
+          [0.312, 0.445],
+          [0.298, 0.405],
+          [0.285, 0.365],
+          [0.278, 0.315]
+        ]
+      },
+      mountainRidge: [
+        [0.352, 0.258],
+        [0.342, 0.298],
+        [0.338, 0.342],
+        [0.344, 0.388],
+        [0.362, 0.425]
+      ],
+      midIsland: {
+        name: '中規模島群 (MID ARCHIPELAGO)',
+        area: '570,000',
+        polygon: [
+          [0.335, 0.568],
+          [0.358, 0.562],
+          [0.378, 0.575],
+          [0.398, 0.605],
+          [0.425, 0.648],
+          [0.415, 0.658],
+          [0.388, 0.635],
+          [0.362, 0.618],
+          [0.335, 0.608],
+          [0.325, 0.588]
+        ]
+      },
+      southIslandNorth: {
+        name: '南側島嶼・北側 (SOUTH ISLE NORTH)',
+        area: '25,000',
+        polygon: [
+          [0.482, 0.742],
+          [0.494, 0.748],
+          [0.488, 0.772],
+          [0.474, 0.788],
+          [0.466, 0.776],
+          [0.474, 0.756]
+        ]
+      },
+      southIslandSouth: {
+        name: '南側島嶼・南側 (SOUTH ISLE SOUTH)',
+        area: '15,000',
+        polygon: [
+          [0.455, 0.795],
+          [0.472, 0.802],
+          [0.478, 0.822],
+          [0.452, 0.825],
+          [0.445, 0.808]
+        ]
+      },
+      camps: [
+        { code: 'A', u: 0.312, v: 0.355, region: '主大陸 (985000) 西部' },
+        { code: 'B', u: 0.422, v: 0.375, region: '主大陸 (985000) 中央' },
+        { code: 'C', u: 0.435, v: 0.285, region: '主大陸 (985000) 山脈東側' },
+        { code: 'D', u: 0.505, v: 0.305, region: '主大陸 (985000) 北東' },
+        { code: 'E', u: 0.575, v: 0.372, region: '主大陸 (985000) 東端' },
+        { code: 'F', u: 0.512, v: 0.475, region: '主大陸 (985000) 南東' },
+        { code: 'G', u: 0.482, v: 0.388, region: '主大陸 (985000) 東中央' },
+        { code: 'H', u: 0.415, v: 0.472, region: '主大陸 (985000) 南部' },
+        { code: 'I', u: 0.335, v: 0.442, region: '主大陸 (985000) 南西' },
+        { code: 'J', u: 0.432, v: 0.212, region: '主大陸 (985000) 北端' },
+        { code: 'K', u: 0.478, v: 0.222, region: '主大陸 (985000) 北北東' },
+        { code: 'L', u: 0.522, v: 0.255, region: '主大陸 (985000) 北東岸' },
+        { code: 'M', u: 0.358, v: 0.574, region: '中規模島 (570000) 北岸' },
+        { code: 'N', u: 0.398, v: 0.612, region: '中規模島 (570000) 東部' },
+        { code: 'O', u: 0.332, v: 0.594, region: '中規模島 (570000) 西岸' },
+        { code: 'P', u: 0.365, v: 0.625, region: '中規模島 (570000) 南岸西' },
+        { code: 'Q', u: 0.422, v: 0.654, region: '中規模島 (570000) 南東端' },
+        { code: 'R', u: 0.372, v: 0.592, region: '中規模島 (570000) 内陸' },
+        { code: 'S', u: 0.388, v: 0.632, region: '中規模島 (570000) 南岸東' },
+        { code: 'T', u: 0.482, v: 0.772, region: '南側島 (25000) キャンプT' },
+        { code: 'U', u: 0.464, v: 0.812, region: '南側島 (15000) キャンプU' }
+      ]
+    };
+
+    function uvToWorld(u, v) {
+      const span = WORLD_MAP_DATA.worldSpan;
+      return {
+        x: (u - 0.5) * span,
+        z: (v - 0.5) * span
+      };
+    }
+
+    function pointInPolygon(x, z, polyWorld) {
+      let inside = false;
+      for (let i = 0, j = polyWorld.length - 1; i < polyWorld.length; j = i++) {
+        const xi = polyWorld[i].x, zi = polyWorld[i].z;
+        const xj = polyWorld[j].x, zj = polyWorld[j].z;
+        const intersect =
+          zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-9) + xi;
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
 
     class TextureFactory {
       static createSnowBumpTexture() {
@@ -821,165 +987,141 @@
         ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerR * 0.78, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(244, 247, 251, 0.45)';
-        ctx.lineWidth = 1.3;
-        for (const rFactor of [0.28, 0.52]) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, outerR * 0.75 * rFactor, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        for (let a = 0; a < 8; a++) {
-          const ang = (a * Math.PI) / 4;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(ang) * outerR * 0.75, cy + Math.sin(ang) * outerR * 0.75);
-          ctx.stroke();
-        }
-
         ctx.fillStyle = white;
-        ctx.beginPath();
-        const antPts = [
-          [0.0, -0.42], [0.28, -0.34], [0.44, -0.1], [0.38, 0.22],
-          [0.18, 0.42], [-0.12, 0.46], [-0.36, 0.28], [-0.46, -0.02],
-          [-0.25, -0.28], [-0.08, -0.2]
-        ];
-        antPts.forEach(([px, py], idx) => {
-          const sx = cx + px * outerR * 0.9;
-          const sy = cy + py * outerR * 0.9;
-          if (idx === 0) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
-        });
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(-0.24);
-        ctx.strokeStyle = white;
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, outerR * 0.94, outerR * 0.22, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        const starY = cy - outerR * 0.48;
-        ctx.fillStyle = white;
-        ctx.beginPath();
-        ctx.moveTo(cx, starY - 14);
-        ctx.lineTo(cx + 4, starY - 4);
-        ctx.lineTo(cx + 14, starY);
-        ctx.lineTo(cx + 4, starY + 4);
-        ctx.lineTo(cx, starY + 14);
-        ctx.lineTo(cx - 4, starY + 4);
-        ctx.lineTo(cx - 14, starY);
-        ctx.lineTo(cx - 4, starY - 4);
-        ctx.closePath();
-        ctx.fill();
-
-        const flakeY = cy + outerR * 0.62;
-        ctx.strokeStyle = white;
-        ctx.lineWidth = 2.4;
-        for (let k = 0; k < 3; k++) {
-          const ang = (k * Math.PI) / 3;
-          ctx.beginPath();
-          ctx.moveTo(cx - Math.cos(ang) * 11, flakeY - Math.sin(ang) * 11);
-          ctx.lineTo(cx + Math.cos(ang) * 11, flakeY + Math.sin(ang) * 11);
-          ctx.stroke();
-        }
-
-        for (const side of [-1, 1]) {
-          for (let i = 0; i < 8; i++) {
-            const t = i / 7;
-            const ang = side * (Math.PI * 0.78 - t * Math.PI * 0.56);
-            const lx = cx + Math.cos(ang) * (outerR * 0.87);
-            const ly = cy + Math.sin(ang) * (outerR * 0.87);
-            ctx.save();
-            ctx.translate(lx, ly);
-            ctx.rotate(ang + side * 0.6);
-            ctx.fillStyle = white;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-
-        ctx.fillStyle = white;
-        ctx.font = 'bold 21px "Segoe UI", sans-serif';
+        ctx.font = 'bold 24px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const arcTitle = 'ATLANTIS NAVY';
-        for (let i = 0; i < arcTitle.length; i++) {
-          const frac = (i - (arcTitle.length - 1) * 0.5) / (arcTitle.length * 0.5);
-          const ang = -Math.PI * 0.5 + frac * 0.72;
-          const tx = cx + Math.cos(ang) * (outerR * 0.885);
-          const ty = cy + Math.sin(ang) * (outerR * 0.885);
-          ctx.save();
-          ctx.translate(tx, ty);
-          ctx.rotate(ang + Math.PI * 0.5);
-          ctx.fillText(arcTitle[i], 0, 0);
-          ctx.restore();
-        }
-
-        const starPositions = [
-          [0.08, 0.12], [0.22, 0.12], [0.78, 0.12], [0.92, 0.12],
-          [0.06, 0.28], [0.16, 0.28], [0.84, 0.28], [0.94, 0.28],
-          [0.06, 0.45], [0.16, 0.45], [0.84, 0.45], [0.94, 0.45],
-          [0.08, 0.61], [0.92, 0.61]
-        ];
-        for (const [sxRatio, syRatio] of starPositions) {
-          this._drawFiveStar(ctx, cantonW * sxRatio, cantonH * syRatio, 10, white);
-        }
-
-        const textBaseY = cantonH * 0.79;
-        ctx.fillStyle = white;
-        ctx.font = 'bold 26px "Segoe UI", sans-serif';
-        ctx.fillText('A.N.A.P.O.E.', cx, textBaseY);
-
-        ctx.strokeStyle = white;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cantonW * 0.08, textBaseY);
-        ctx.lineTo(cx - 96, textBaseY);
-        ctx.moveTo(cx + 96, textBaseY);
-        ctx.lineTo(cantonW * 0.92, textBaseY);
-        ctx.stroke();
-
-        ctx.font = 'bold 13px "Segoe UI", sans-serif';
-        ctx.fillText('ATLANTIS NAVAL ANTARCTIC', cx, textBaseY + 23);
-        ctx.fillText('POLAR OBSERVATION EXPEDITION', cx, textBaseY + 40);
+        ctx.fillText('A.N.A.P.O.E.', cx, cantonH * 0.78);
+        ctx.font = 'bold 12px "Segoe UI", sans-serif';
+        ctx.fillText('ATLANTIS NAVAL ANTARCTIC POLAR EXPEDITION', cx, cantonH * 0.91);
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
         return tex;
       }
+    }
 
-      static _drawFiveStar(ctx, cx, cy, r, color) {
-        ctx.save();
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const rad = i % 2 === 0 ? r : r * 0.44;
-          const ang = -Math.PI * 0.5 + (i * Math.PI) / 5;
-          const x = cx + Math.cos(ang) * rad;
-          const y = cy + Math.sin(ang) * rad;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+    /**
+     * 降雪＆吹雪システム
+     */
+    class WeatherSystem {
+      constructor(scene, eventBus) {
+        this.scene = scene;
+        this.eventBus = eventBus;
+
+        // 'snow' (降雪) | 'blizzard' (吹雪) | 'clear' (晴天)
+        this.mode = 'snow';
+        this.count = 4500;
+        this.boxW = 70;
+        this.boxH = 34;
+        this.boxD = 70;
+
+        const positions = new Float32Array(this.count * 3);
+        const speeds = new Float32Array(this.count);
+        const phases = new Float32Array(this.count);
+
+        for (let i = 0; i < this.count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * this.boxW;
+          positions[i * 3 + 1] = Math.random() * this.boxH;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * this.boxD;
+          speeds[i] = 0.7 + Math.random() * 0.7;
+          phases[i] = Math.random() * Math.PI * 2;
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+
+        this.speeds = speeds;
+        this.phases = phases;
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const mat = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.22,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false
+        });
+
+        this.points = new THREE.Points(geo, mat);
+        this.scene.add(this.points);
+      }
+
+      cycleWeather() {
+        const order = ['snow', 'blizzard', 'clear'];
+        const nextIdx = (order.indexOf(this.mode) + 1) % order.length;
+        this.setWeather(order[nextIdx]);
+      }
+
+      setWeather(newMode) {
+        this.mode = newMode;
+        const label = this.getWeatherLabel();
+        this.eventBus.emit('weather:changed', { mode: this.mode, label });
+      }
+
+      getWeatherLabel() {
+        if (this.mode === 'blizzard') return '吹雪 (BLIZZARD)';
+        if (this.mode === 'snow') return '降雪 (SNOWFALL)';
+        return '晴天 (CLEAR)';
+      }
+
+      update(dt, playerPos, elapsedSec, envFog, envSunLight, envHemiLight) {
+        // フォグ・光の吹雪調整
+        if (this.mode === 'blizzard') {
+          envFog.density += (0.022 - envFog.density) * Math.min(1, dt * 3);
+          envFog.color.lerp(new THREE.Color(0xdbeaf5), Math.min(1, dt * 3));
+          this.scene.background.lerp(new THREE.Color(0xc8dced), Math.min(1, dt * 3));
+          this.points.visible = true;
+          this.points.material.size = 0.34;
+          this.points.material.opacity = 0.95;
+        } else if (this.mode === 'snow') {
+          envFog.density += (0.0055 - envFog.density) * Math.min(1, dt * 3);
+          this.points.visible = true;
+          this.points.material.size = 0.22;
+          this.points.material.opacity = 0.85;
+        } else {
+          envFog.density += (0.0028 - envFog.density) * Math.min(1, dt * 3);
+          this.points.visible = false;
+        }
+
+        if (!this.points.visible) return;
+
+        // プレイヤー中心に雪空間を追従
+        this.points.position.set(playerPos.x, Math.max(0, playerPos.y - 1.5), playerPos.z);
+
+        const posAttr = this.points.geometry.attributes.position;
+        const arr = posAttr.array;
+
+        const isBlizzard = this.mode === 'blizzard';
+        const fallSpeed = isBlizzard ? 11.5 : 3.2;
+        const windX = isBlizzard ? -16.5 : -1.4;
+        const windZ = isBlizzard ? 7.5 : 0.6;
+        const halfW = this.boxW * 0.5;
+        const halfD = this.boxD * 0.5;
+
+        for (let i = 0; i < this.count; i++) {
+          const idx = i * 3;
+          const sp = this.speeds[i];
+          const ph = this.phases[i];
+
+          const gust = isBlizzard ? 1.0 + 0.35 * Math.sin(elapsedSec * 3.5 + ph) : 1.0;
+          arr[idx] += (windX * gust + Math.sin(elapsedSec * 1.8 + ph) * 1.2) * sp * dt;
+          arr[idx + 1] -= fallSpeed * sp * dt;
+          arr[idx + 2] += (windZ * gust + Math.cos(elapsedSec * 1.5 + ph) * 1.2) * sp * dt;
+
+          if (arr[idx + 1] < -1.5) arr[idx + 1] = this.boxH;
+          if (arr[idx] < -halfW) arr[idx] += this.boxW;
+          if (arr[idx] > halfW) arr[idx] -= this.boxW;
+          if (arr[idx + 2] < -halfD) arr[idx + 2] += this.boxD;
+          if (arr[idx + 2] > halfD) arr[idx + 2] -= this.boxD;
+        }
+
+        posAttr.needsUpdate = true;
       }
     }
 
     /**
-     * PC 統合OSシステム（メール・在外選挙・氷床研究・音響観測・基地ステータス）
+     * PC 統合OSシステム
      */
     class StationWorkstationOS {
       constructor(app) {
@@ -994,120 +1136,42 @@
         this._waveformTimer = null;
         this._wavePhase = 0;
 
-        // 1. メールデータ
         this.inbox = [
           {
             from: '本国・家族 (Port Atlantis 自宅)',
             subject: 'N-04基地への到着お疲れさま！',
             time: 'DAY 001 06:30',
-            body: '無事で何よりです。そちらはマイナス40度近いと聞きました。風邪を引かないよう暖かくして過ごしてね。選挙の在外投票期間も始まっているから、時間ができたら基地の端末から投票してね。'
+            body: '無事で何よりです。そちらは雪や吹雪も多いと聞きました。在外投票も基地のPCから送れるので忘れずにね。'
           },
           {
             from: '友人・ケンジ (第3管区気象局)',
             subject: '氷床コアと音響データの件',
             time: 'DAY 001 07:15',
-            body: 'N-04基地のハイドロフォン（水中音響計）の感度がすごく良いらしいね。氷河の崩落波と深海低周波の解析データ、まとまったらまた送ってくれ！'
+            body: 'ハイドロフォンの音響波形と氷床コアの δ18O 分析結果、ぜひ見てみて！'
           }
         ];
         this.sentMails = [];
 
-        // 2. 架空政党・候補者データ（在外電子投票）
         this.candidates = [
-          {
-            id: 'cand_1',
-            party: 'アトランティス海洋・極地科学党',
-            name: 'エレナ・ヴァンス (Elena Vance)',
-            manifesto: '極地観測予算の倍増、観測隊員の待遇改善、海洋環境保護条約の推進。'
-          },
-          {
-            id: 'cand_2',
-            party: '北方開拓・資源開発連合',
-            name: 'マーカス・ソレンセン (Marcus Sorensen)',
-            manifesto: '極地航路のインフラ整備、砕氷船団の増強、エネルギー自給率の強化。'
-          },
-          {
-            id: 'cand_3',
-            party: '新技術・自律ネットワーク党',
-            name: 'リョウ・タカハシ (Ryo Takahashi)',
-            manifesto: '衛星通信網の高速化、AI自動気象観測網の全国展開、遠隔医療の拡充。'
-          },
-          {
-            id: 'cand_4',
-            party: '自由港湾市民クラブ',
-            name: 'クララ・ベルモント (Clara Belmont)',
-            manifesto: '減税と生活支援、家族離散手当の拡充、地方港湾都市の福祉向上。'
-          }
+          { id: 'cand_1', party: 'アトランティス海洋・極地科学党', name: 'エレナ・ヴァンス (Elena Vance)', manifesto: '極地観測予算の倍増、観測隊員の待遇改善、海洋環境保護条約の推進。' },
+          { id: 'cand_2', party: '北方開拓・資源開発連合', name: 'マーカス・ソレンセン (Marcus Sorensen)', manifesto: '極地航路のインフラ整備、砕氷船団の増強、エネルギー自給率の強化。' },
+          { id: 'cand_3', party: '新技術・自律ネットワーク党', name: 'リョウ・タカハシ (Ryo Takahashi)', manifesto: '衛星通信網の高速化、AI自動気象観測網の全国展開、遠隔医療の拡充。' },
+          { id: 'cand_4', party: '自由港湾市民クラブ', name: 'クララ・ベルモント (Clara Belmont)', manifesto: '減税と生活支援、家族離散手当の拡充、地方港湾都市の福祉向上。' }
         ];
         this.selectedCandidateId = 'cand_1';
         this.votedRecord = null;
 
-        // 3. 氷床コア専門研究データ
         this.iceSamples = [
-          {
-            id: 'CORE-N04-012m',
-            label: '深度 12.4m（近現代・産業期層）',
-            age: '約 85年前',
-            co2: '348 ppm',
-            d18o: '-36.2 ‰',
-            dust: '中程度（火山灰トレース検出）',
-            density: '0.68 g/cm³（フィルン層）',
-            scanned: false
-          },
-          {
-            id: 'CORE-N04-064m',
-            label: '深度 64.0m（中世温暖期〜小氷期遷移層）',
-            age: '約 620年前',
-            co2: '279 ppm',
-            d18o: '-39.5 ‰',
-            dust: '低濃度（極めて清浄）',
-            density: '0.84 g/cm³（高密度氷）',
-            scanned: false
-          },
-          {
-            id: 'CORE-N04-118m',
-            label: '深度 118.5m（晩期氷期〜完新世境界層）',
-            age: '約 12,400年前',
-            co2: '242 ppm',
-            d18o: '-43.8 ‰',
-            dust: '高濃度（乾燥寒冷期ダスト）',
-            density: '0.91 g/cm³（気泡閉鎖氷）',
-            scanned: false
-          }
+          { id: 'CORE-N04-012m', label: '深度 12.4m（近現代・産業期層）', age: '約 85年前', co2: '348 ppm', d18o: '-36.2 ‰', dust: '中程度', density: '0.68 g/cm³', scanned: false },
+          { id: 'CORE-N04-064m', label: '深度 64.0m（中世〜小氷期遷移層）', age: '約 620年前', co2: '279 ppm', d18o: '-39.5 ‰', dust: '低濃度', density: '0.84 g/cm³', scanned: false },
+          { id: 'CORE-N04-118m', label: '深度 118.5m（晩期氷期境界層）', age: '約 12,400年前', co2: '242 ppm', d18o: '-43.8 ‰', dust: '高濃度', density: '0.91 g/cm³', scanned: false }
         ];
         this.selectedIceId = 'CORE-N04-118m';
 
-        // 4. 音響観測チャンネル
         this.acousticChannels = [
-          {
-            id: 'ch_calving',
-            name: 'CH-1: 氷河カービング（氷山崩落低周波）',
-            freq: '12 - 45 Hz',
-            db: '118.4 dB re 1μPa',
-            bearing: '方位 318° (北西氷河壁 14.2 km)',
-            classification: '大規模氷塊の亀裂・海面崩落イベント',
-            freqMult: 1.2,
-            noise: 0.35
-          },
-          {
-            id: 'ch_whale',
-            name: 'CH-2: 海洋哺乳類（シロナガスクジラ・ソング）',
-            freq: '18 - 95 Hz',
-            db: '104.2 dB re 1μPa',
-            bearing: '方位 042° (北東沖合リード海域 28.5 km)',
-            classification: '回遊個体の定常パルス鳴音（2個体確認）',
-            freqMult: 3.4,
-            noise: 0.15
-          },
-          {
-            id: 'ch_seaice',
-            name: 'CH-3: 定着氷・熱収縮クラック音',
-            freq: '120 - 850 Hz',
-            db: '96.8 dB re 1μPa',
-            bearing: '方位 265° (基地西方定着氷域 3.1 km)',
-            classification: '急激な気温低下に伴う海氷の熱応力破壊音',
-            freqMult: 6.5,
-            noise: 0.55
-          }
+          { id: 'ch_calving', name: 'CH-1: 氷河カービング（氷山崩落低周波）', freq: '12 - 45 Hz', db: '118.4 dB re 1μPa', bearing: '方位 318° (14.2 km)', classification: '大規模氷塊の亀裂・崩落イベント', freqMult: 1.2, noise: 0.35 },
+          { id: 'ch_whale', name: 'CH-2: 海洋哺乳類（シロナガスクジラ・ソング）', freq: '18 - 95 Hz', db: '104.2 dB re 1μPa', bearing: '方位 042° (28.5 km)', classification: '回遊個体の定常パルス鳴音', freqMult: 3.4, noise: 0.15 },
+          { id: 'ch_seaice', name: 'CH-3: 定着氷・熱収縮クラック音', freq: '120 - 850 Hz', db: '96.8 dB re 1μPa', bearing: '方位 265° (3.1 km)', classification: '気温低下に伴う海氷熱応力音', freqMult: 6.5, noise: 0.55 }
         ];
         this.selectedAcousticId = 'ch_calving';
 
@@ -1116,22 +1180,15 @@
 
       _bindEvents() {
         const closeBtn = document.getElementById('btn-close-pc-os');
-        if (closeBtn) {
-          closeBtn.addEventListener('click', () => this.close());
-        }
-
+        if (closeBtn) closeBtn.addEventListener('click', () => this.close());
         for (const btn of this.tabButtons) {
-          btn.addEventListener('click', () => {
-            this.switchTab(btn.dataset.tab);
-          });
+          btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
         }
       }
 
-      open(initialTab = 'mail', terminalTitle = 'A.N.A.P.O.E. WORKSTATION OS v2.4') {
+      open(initialTab = 'mail', terminalTitle = 'A.N.A.P.O.E. WORKSTATION OS v2.5') {
         if (document.pointerLockElement) {
-          try {
-            document.exitPointerLock();
-          } catch (_) {}
+          try { document.exitPointerLock(); } catch (_) {}
         }
         this.isOpen = true;
         this.terminalTitleEl.textContent = terminalTitle;
@@ -1156,6 +1213,7 @@
         else if (tabKey === 'vote') this._renderVoteApp();
         else if (tabKey === 'ice') this._renderIceApp();
         else if (tabKey === 'acoustic') this._renderAcousticApp();
+        else if (tabKey === 'map') this._renderWorldMapApp();
         else if (tabKey === 'station') this._renderStationApp();
       }
 
@@ -1178,7 +1236,7 @@
                 .map(
                   (m) => `
                 <div class="mail-item">
-                  <div class="mail-meta">TO: ${m.to} | ${m.time} [衛星送信完了]</div>
+                  <div class="mail-meta">TO: ${m.to} | ${m.time} [送信済]</div>
                   <div style="font-weight:700; margin:2px 0;">${m.subject}</div>
                   <div style="font-size:12px; color:#d2e2f0;">${m.body}</div>
                 </div>`
@@ -1190,12 +1248,11 @@
             <div class="pc-card">
               <h3>新規メール作成（衛星アップリンク経由）</h3>
               <div class="pc-field">
-                <label>宛先（本国連絡先）</label>
+                <label>宛先</label>
                 <select id="mail-to" class="pc-select">
                   <option value="本国・家族 (family@atlantis-home.an)">本国・家族 (family@atlantis-home.an)</option>
                   <option value="友人・ケンジ (kenji.m@met-bureau.an)">友人・ケンジ (kenji.m@met-bureau.an)</option>
-                  <option value="大学の研究仲間・サラ (sara.l@polar-inst.an)">大学の研究仲間・サラ (sara.l@polar-inst.an)</option>
-                  <option value="アトランティス海軍 家族支援窓口 (support@navy.an)">アトランティス海軍 家族支援窓口</option>
+                  <option value="研究仲間・サラ (sara.l@polar-inst.an)">研究仲間・サラ (sara.l@polar-inst.an)</option>
                 </select>
               </div>
               <div class="pc-field">
@@ -1204,15 +1261,14 @@
               </div>
               <div class="pc-field">
                 <label>本文</label>
-                <textarea id="mail-body" class="pc-textarea" placeholder="家族や友人へのメッセージを入力してください...">こちらはN-04観測基地。外は吹雪だけど基地の中は暖房が効いていて元気でやっています。観測データも順調に取れているよ！</textarea>
+                <textarea id="mail-body" class="pc-textarea">N-04基地から連絡。現在の天候は${this.app.weatherSystem.getWeatherLabel()}。観測も順調に進んでいます！</textarea>
               </div>
               <button id="btn-send-mail" type="button" class="hud-btn primary">衛星回線で送信する</button>
             </div>
-
             <div class="pc-card">
               <h3>受信トレイ (${this.inbox.length})</h3>
               ${inboxHtml}
-              <h3 style="margin-top:12px;">送信済み (${this.sentMails.length})</h3>
+              <h3 style="margin-top:10px;">送信済み (${this.sentMails.length})</h3>
               ${sentHtml}
             </div>
           </div>
@@ -1222,28 +1278,19 @@
           const to = document.getElementById('mail-to').value;
           const subject = document.getElementById('mail-subject').value.trim() || '(無題)';
           const body = document.getElementById('mail-body').value.trim();
-          if (!body) {
-            this.app.showToast('本文を入力してください');
-            return;
-          }
-          const timeStr = this.app.timeSystem.getSnapshot().formatted;
-          this.sentMails.unshift({ to, subject, body, time: timeStr });
-          this.app.showToast(`${to} へ衛星メールを送信しました`);
-
-          // 自動返信シミュレーション
+          if (!body) return;
+          this.sentMails.unshift({ to, subject, body, time: this.app.timeSystem.getSnapshot().formatted });
+          this.app.showToast(`${to} へメールを送信しました`);
           setTimeout(() => {
             this.inbox.unshift({
               from: to,
               subject: `Re: ${subject}`,
               time: this.app.timeSystem.getSnapshot().formatted,
-              body: 'メッセージ確かに受け取りました！遠い極地からの連絡すごく嬉しいです。引き続き安全第一で頑張ってください！'
+              body: 'メール受け取ったよ！そちらの天候や観測の調子も教えてね。'
             });
-            if (this.isOpen && this.activeTab === 'mail') {
-              this._renderMailApp();
-            }
+            if (this.isOpen && this.activeTab === 'mail') this._renderMailApp();
             this.app.showToast('本国から返信メールが届きました');
-          }, 2600);
-
+          }, 2400);
           this._renderMailApp();
         });
       }
@@ -1260,40 +1307,28 @@
                   <div style="font-size:14px; font-weight:700;">${c.name}</div>
                   <div style="font-size:12px; color:#c8d9e8;">${c.manifesto}</div>
                 </div>
-              </div>
-            `;
+              </div>`;
           })
           .join('');
 
         const statusHtml = this.votedRecord
           ? `<div class="mono-readout">【在外電子投票 完了証明書】
 投票日時: ${this.votedRecord.time}
-投票拠点: N-04 OBSERVATION STATION
 選択政党: ${this.votedRecord.party}
 候補者名: ${this.votedRecord.name}
-認証ハッシュ: ${this.votedRecord.hash}</div>`
-          : `<div style="font-size:12px; color:#9eb3c4;">候補者を1名選択し、「電子投票を確定する」を押してください。投票内容は暗号化され本国選挙管理委員会へ送信されます。</div>`;
+認証ID: ${this.votedRecord.hash}</div>`
+          : `<div style="font-size:12px; color:#9eb3c4;">候補者を選択して「電子投票を確定する」を押してください。</div>`;
 
         this.contentEl.innerHTML = `
           <div class="pc-grid-2">
             <div class="pc-card">
-              <h3>アトランティス連邦 評議会総選挙（極地在外投票）</h3>
+              <h3>アトランティス連邦 評議会総選挙（在外電子投票）</h3>
               ${listHtml}
-              <button id="btn-submit-vote" type="button" class="hud-btn success" style="margin-top:6px;">
-                ${this.votedRecord ? '投票先を変更して再送信する' : '電子投票を確定する'}
-              </button>
+              <button id="btn-submit-vote" type="button" class="hud-btn success">電子投票を確定する</button>
             </div>
             <div class="pc-card">
-              <h3>投票ステータス・極地観測隊 投票状況</h3>
+              <h3>投票結果・認証</h3>
               ${statusHtml}
-              <div style="margin-top:14px;">
-                <h3>N-04基地 リアルタイム開票速報（参考集計）</h3>
-                <div class="mono-readout">・アトランティス海洋・極地科学党: 46.2%
-・新技術・自律ネットワーク党: 24.8%
-・北方開拓・資源開発連合: 18.5%
-・自由港湾市民クラブ: 10.5%
-極地観測隊 投票率: ${this.votedRecord ? '100% (全隊員投票済)' : '87.5%'}</div>
-              </div>
             </div>
           </div>
         `;
@@ -1312,9 +1347,9 @@
             party: cand.party,
             name: cand.name,
             time: this.app.timeSystem.getSnapshot().formatted,
-            hash: 'ANP-' + Math.random().toString(36).substring(2, 10).toUpperCase()
+            hash: 'ANP-' + Math.random().toString(36).substring(2, 9).toUpperCase()
           };
-          this.app.showToast(`在外電子投票が完了しました（${cand.name}）`);
+          this.app.showToast(`投票を確定しました: ${cand.name}`);
           this._renderVoteApp();
         });
       }
@@ -1322,40 +1357,31 @@
       _renderIceApp() {
         const sample = this.iceSamples.find((s) => s.id === this.selectedIceId) || this.iceSamples[0];
         const optionsHtml = this.iceSamples
-          .map(
-            (s) => `<option value="${s.id}" ${s.id === sample.id ? 'selected' : ''}>${s.id} : ${s.label}</option>`
-          )
+          .map((s) => `<option value="${s.id}" ${s.id === sample.id ? 'selected' : ''}>${s.id} : ${s.label}</option>`)
           .join('');
 
         this.contentEl.innerHTML = `
           <div class="pc-grid-2">
             <div class="pc-card">
-              <h3>氷床コア・レーザースペクトル分析装置</h3>
+              <h3>氷床コア専門分析</h3>
               <div class="pc-field">
-                <label>分析対象コアサンプル選択</label>
+                <label>サンプル選択</label>
                 <select id="ice-sample-select" class="pc-select">${optionsHtml}</select>
               </div>
-              <div class="mono-readout">サンプルID: ${sample.id}
-採取層準: ${sample.label}
-推定堆積年代: ${sample.age}
-閉じ込め気泡 CO2濃度: ${sample.co2}
-酸素同位体比 (δ18O): ${sample.d18o}
-微粒子ダスト含有量: ${sample.dust}
-氷体密度: ${sample.density}
-精密分光スキャン: ${sample.scanned ? '解析完了・データベース登録済' : '未実行'}</div>
-              <div style="margin-top:10px; display:flex; gap:8px;">
-                <button id="btn-scan-ice" type="button" class="hud-btn primary">レーザー質量分析を実行</button>
-              </div>
+              <div class="mono-readout">ID: ${sample.id}
+層準: ${sample.label}
+年代: ${sample.age}
+CO2: ${sample.co2}
+δ18O: ${sample.d18o}
+ダスト: ${sample.dust} | 密度: ${sample.density}
+状態: ${sample.scanned ? '解析完了' : '未スキャン'}</div>
+              <button id="btn-scan-ice" type="button" class="hud-btn primary" style="margin-top:10px;">分光スキャン実行</button>
             </div>
-
             <div class="pc-card">
-              <h3>古気候復元グラフ・研究メモ</h3>
-              <div class="mono-readout">[PALEOCLIMATE RECONSTRUCTION]
-■ 完新世温暖期 (0-10ka): δ18O = -36.2‰ (温暖・安定)
-■ ヤンガードリアス期 (12.4ka): δ18O = -43.8‰ (急激な寒冷化)
-■ 気泡内メタン・CO2相関: 0.94 (強相関)
-
-所見: 深度118.5m層において急激な寒冷化を示す同位体シフトとダスト増加を確認。本国極地研究所への優先転送対象。</div>
+              <h3>古気候データ要約</h3>
+              <div class="mono-readout">・完新世層 (12.4m): δ18O -36.2‰ / CO2 348 ppm
+・遷移層 (64.0m): δ18O -39.5‰ / CO2 279 ppm
+・深部層 (118.5m): δ18O -43.8‰ / CO2 242 ppm</div>
             </div>
           </div>
         `;
@@ -1367,7 +1393,7 @@
 
         document.getElementById('btn-scan-ice').addEventListener('click', () => {
           sample.scanned = true;
-          this.app.showToast(`${sample.id} のレーザー質量分析が完了しました`);
+          this.app.showToast(`${sample.id} のスキャンが完了しました`);
           this._renderIceApp();
         });
       }
@@ -1380,36 +1406,21 @@
 
         this.contentEl.innerHTML = `
           <div class="pc-card">
-            <h3>水中ハイドロフォン＆氷震音響アレイ (N-04 ACOUSTIC ARRAY)</h3>
+            <h3>音響観測・ハイドロフォン波形解析</h3>
             <div class="pc-field">
-              <label>受信センサーチャンネル切替</label>
+              <label>チャンネル</label>
               <select id="acoustic-ch-select" class="pc-select">${optionsHtml}</select>
             </div>
-            <canvas id="acoustic-canvas" width="820" height="150"></canvas>
-            <div class="pc-grid-2" style="margin-top:12px;">
-              <div class="mono-readout">チャンネル: ${ch.name}
-卓越周波数帯域: ${ch.freq}
-音圧レベル: ${ch.db}
-到来方位・距離: ${ch.bearing}</div>
-              <div class="mono-readout">AI音源分類判定:
-${ch.classification}
-
-サンプリングレート: 48.0 kHz / 24-bit
-アレイ同期精度: ±0.02 ms</div>
-            </div>
-            <div style="margin-top:10px;">
-              <button id="btn-log-acoustic" type="button" class="hud-btn primary">この音響イベントを観測ログに記録</button>
-            </div>
+            <canvas id="acoustic-canvas" width="840" height="145"></canvas>
+            <div class="mono-readout" style="margin-top:10px;">周波数: ${ch.freq} | 音圧: ${ch.db}
+方位: ${ch.bearing}
+分類: ${ch.classification}</div>
           </div>
         `;
 
         document.getElementById('acoustic-ch-select').addEventListener('change', (e) => {
           this.selectedAcousticId = e.target.value;
           this._renderAcousticApp();
-        });
-
-        document.getElementById('btn-log-acoustic').addEventListener('click', () => {
-          this.app.showToast(`音響イベント「${ch.name}」を観測記録に保存しました`);
         });
 
         this._startWaveform(ch);
@@ -1424,43 +1435,28 @@ ${ch.classification}
         const draw = () => {
           if (!this.isOpen || this.activeTab !== 'acoustic') return;
           this._wavePhase += 0.14;
-          const w = canvas.width;
-          const h = canvas.height;
-
+          const w = canvas.width, h = canvas.height;
           ctx.fillStyle = '#050c14';
           ctx.fillRect(0, 0, w, h);
 
-          // グリッド線
-          ctx.strokeStyle = 'rgba(90, 184, 235, 0.15)';
-          ctx.lineWidth = 1;
-          for (let x = 0; x < w; x += 40) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, h);
-            ctx.stroke();
-          }
+          ctx.strokeStyle = 'rgba(90, 184, 235, 0.18)';
           ctx.beginPath();
           ctx.moveTo(0, h * 0.5);
           ctx.lineTo(w, h * 0.5);
           ctx.stroke();
 
-          // 音響波形
           ctx.strokeStyle = '#4be09b';
           ctx.lineWidth = 2;
           ctx.beginPath();
           for (let x = 0; x < w; x += 3) {
             const t = x * 0.02 * ch.freqMult + this._wavePhase;
             const env = Math.sin((x / w) * Math.PI);
-            const sig =
-              Math.sin(t) * 34 +
-              Math.sin(t * 2.3 + 1.1) * 16 +
-              (Math.random() - 0.5) * 28 * ch.noise;
+            const sig = Math.sin(t) * 32 + (Math.random() - 0.5) * 26 * ch.noise;
             const y = h * 0.5 + sig * env;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
           ctx.stroke();
-
           this._waveformTimer = requestAnimationFrame(draw);
         };
         draw();
@@ -1473,28 +1469,80 @@ ${ch.classification}
         }
       }
 
-      _renderStationApp() {
-        const snap = this.app.timeSystem.getSnapshot();
+      _renderWorldMapApp() {
+        const chipsHtml = WORLD_MAP_DATA.camps
+          .map(
+            (c) =>
+              `<button type="button" class="camp-chip" data-u="${c.u}" data-v="${c.v}" data-code="${c.code}">
+                <strong>キャンプ ${c.code}</strong><br/><span>${c.region}</span>
+              </button>`
+          )
+          .join('');
+
         this.contentEl.innerHTML = `
           <div class="pc-grid-2">
             <div class="pc-card">
-              <h3>N-04 基地ライフサポート＆電力監視</h3>
-              <div class="mono-readout">基地時刻: ${snap.formatted}
-主発電機ステータス: ${this.app.generatorActive ? '稼働中 (出力 48.5 kW / 60Hz)' : '待機モード'}
-居住区・研究室室温: +21.4 ℃
-加圧貯水ボイラー: 2,450 L (水温 64.0℃)
-外気気密ハッチ: 全10区画 正常閉鎖可能</div>
+              <h3>ワールドマップ構成（IMG_1974 準拠）</h3>
+              <div class="mono-readout">外枠スケール: ${WORLD_MAP_DATA.gridScaleLabel}
+・主大陸: 面積 ${WORLD_MAP_DATA.mainContinent.area}（山みゃく・初期地点あり）
+・中規模島群: 面積 ${WORLD_MAP_DATA.midIsland.area}（キャンプ M〜S）
+・南側島嶼: 面積 ${WORLD_MAP_DATA.southIslandNorth.area} (キャンプ T) / ${WORLD_MAP_DATA.southIslandSouth.area} (キャンプ U)</div>
+              <div style="margin-top:10px;">
+                <button id="btn-warp-spawn" type="button" class="hud-btn success">緑「初期」地点へ移動</button>
+              </div>
             </div>
             <div class="pc-card">
-              <h3>屋外自動気象ステーション (AWS-N04)</h3>
-              <div class="mono-readout">外気温: -38.6 ℃ (体感 -54.2 ℃)
-風向・風速: 北北西 14.2 m/s
-現地気圧: 984.2 hPa
-積雪深: 142 cm / 視程: 4.5 km
-A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降下中'}</div>
+              <h3>キャンプ地点 A〜U（クリックで現地へ移動）</h3>
+              <div class="camp-grid">${chipsHtml}</div>
             </div>
           </div>
         `;
+
+        document.getElementById('btn-warp-spawn').addEventListener('click', () => {
+          const pos = uvToWorld(WORLD_MAP_DATA.initialSpawn.u, WORLD_MAP_DATA.initialSpawn.v);
+          this.app.teleportTo(pos.x, pos.z, '初期地点 (INITIAL)');
+          this.close();
+        });
+
+        for (const chip of this.contentEl.querySelectorAll('.camp-chip')) {
+          chip.addEventListener('click', () => {
+            const u = parseFloat(chip.dataset.u);
+            const v = parseFloat(chip.dataset.v);
+            const code = chip.dataset.code;
+            const pos = uvToWorld(u, v);
+            this.app.teleportTo(pos.x, pos.z, `キャンプ ${code}`);
+            this.close();
+          });
+        }
+      }
+
+      _renderStationApp() {
+        const wMode = this.app.weatherSystem.mode;
+        this.contentEl.innerHTML = `
+          <div class="pc-card">
+            <h3>気象・吹雪コントロール</h3>
+            <div class="mono-readout" style="margin-bottom:10px;">現在の天候: ${this.app.weatherSystem.getWeatherLabel()}
+基地時刻: ${this.app.timeSystem.getSnapshot().formatted}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-w-snow" type="button" class="hud-btn ${wMode === 'snow' ? 'primary' : ''}">降雪 (SNOWFALL)</button>
+              <button id="btn-w-blizzard" type="button" class="hud-btn ${wMode === 'blizzard' ? 'warn' : ''}">吹雪 (BLIZZARD)</button>
+              <button id="btn-w-clear" type="button" class="hud-btn ${wMode === 'clear' ? 'success' : ''}">晴天 (CLEAR)</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-w-snow').addEventListener('click', () => {
+          this.app.weatherSystem.setWeather('snow');
+          this._renderStationApp();
+        });
+        document.getElementById('btn-w-blizzard').addEventListener('click', () => {
+          this.app.weatherSystem.setWeather('blizzard');
+          this._renderStationApp();
+        });
+        document.getElementById('btn-w-clear').addEventListener('click', () => {
+          this.app.weatherSystem.setWeather('clear');
+          this._renderStationApp();
+        });
       }
     }
 
@@ -1527,9 +1575,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       register({ id, label, prompt, meshes, action }) {
-        for (const m of meshes) {
-          m.userData.interactiveId = id;
-        }
+        for (const m of meshes) m.userData.interactiveId = id;
         this.items.push({ id, label, prompt, meshes, action });
       }
 
@@ -1537,18 +1583,11 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.raycaster.set(origin, direction);
         this.raycaster.near = 0.1;
         this.raycaster.far = maxDistance;
-
-        const allMeshes = [];
-        for (const item of this.items) {
-          allMeshes.push(...item.meshes);
-        }
-
+        const allMeshes = this.items.flatMap((it) => it.meshes);
         const hits = this.raycaster.intersectObjects(allMeshes, true);
         if (hits.length > 0) {
           let obj = hits[0].object;
-          while (obj && !obj.userData.interactiveId) {
-            obj = obj.parent;
-          }
+          while (obj && !obj.userData.interactiveId) obj = obj.parent;
           if (obj && obj.userData.interactiveId) {
             const found = this.items.find((it) => it.id === obj.userData.interactiveId);
             if (found) {
@@ -1569,20 +1608,16 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       constructor(canvas, eventBus) {
         this.canvas = canvas;
         this.eventBus = eventBus;
-
         this.keys = new Set();
         this.moveVector = { x: 0, y: 0 };
         this.lookDelta = { x: 0, y: 0 };
         this.touchSprint = false;
         this.isPointerLocked = false;
-
         this._stickPointerId = null;
         this._stickOrigin = { x: 0, y: 0 };
         this._stickMaxRadius = 42;
-
         this._lookPointerId = null;
         this._lastLookPos = { x: 0, y: 0 };
-
         this._bindEvents();
       }
 
@@ -1597,23 +1632,16 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
             if (e.code === 'Escape') this.eventBus.emit('ui:escape');
             return;
           }
-
-          if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-            e.preventDefault();
-          }
-          const isFirstPress = !this.keys.has(e.code);
+          if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+          const isFirst = !this.keys.has(e.code);
           this.keys.add(e.code);
-
-          if (isFirstPress) {
+          if (isFirst) {
             if (e.code === 'KeyE') this.eventBus.emit('input:interact');
             else if (e.code === 'Escape') this.eventBus.emit('ui:escape');
           }
         });
 
-        window.addEventListener('keyup', (e) => {
-          this.keys.delete(e.code);
-        });
-
+        window.addEventListener('keyup', (e) => this.keys.delete(e.code));
         window.addEventListener('blur', () => {
           this.keys.clear();
           this._resetStick();
@@ -1626,9 +1654,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
 
         this.canvas.addEventListener('click', () => {
           if (!this.isPointerLocked && this.canvas.requestPointerLock) {
-            try {
-              this.canvas.requestPointerLock();
-            } catch (_) {}
+            try { this.canvas.requestPointerLock(); } catch (_) {}
           }
         });
 
@@ -1647,22 +1673,14 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
             this._stickPointerId = e.pointerId;
             stickZone.setPointerCapture(e.pointerId);
             const rect = stickZone.getBoundingClientRect();
-            this._stickOrigin = {
-              x: rect.left + rect.width * 0.5,
-              y: rect.top + rect.height * 0.5
-            };
+            this._stickOrigin = { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.5 };
             this._updateStick(e.clientX, e.clientY, stickThumb);
           });
-
           stickZone.addEventListener('pointermove', (e) => {
-            if (e.pointerId !== this._stickPointerId) return;
-            this._updateStick(e.clientX, e.clientY, stickThumb);
+            if (e.pointerId === this._stickPointerId) this._updateStick(e.clientX, e.clientY, stickThumb);
           });
-
           const endStick = (e) => {
-            if (e.pointerId === this._stickPointerId) {
-              this._resetStick(stickThumb);
-            }
+            if (e.pointerId === this._stickPointerId) this._resetStick(stickThumb);
           };
           stickZone.addEventListener('pointerup', endStick);
           stickZone.addEventListener('pointercancel', endStick);
@@ -1675,7 +1693,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
             this._lookPointerId = e.pointerId;
             this._lastLookPos = { x: e.clientX, y: e.clientY };
           });
-
           lookZone.addEventListener('pointermove', (e) => {
             if (e.pointerId !== this._lookPointerId) return;
             const dx = e.clientX - this._lastLookPos.x;
@@ -1684,11 +1701,8 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
             this.lookDelta.x += dx * 1.45;
             this.lookDelta.y += dy * 1.45;
           });
-
           const endLook = (e) => {
-            if (e.pointerId === this._lookPointerId) {
-              this._lookPointerId = null;
-            }
+            if (e.pointerId === this._lookPointerId) this._lookPointerId = null;
           };
           lookZone.addEventListener('pointerup', endLook);
           lookZone.addEventListener('pointercancel', endLook);
@@ -1717,9 +1731,9 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         let dy = clientY - this._stickOrigin.y;
         const dist = Math.hypot(dx, dy);
         if (dist > this._stickMaxRadius) {
-          const ratio = this._stickMaxRadius / dist;
-          dx *= ratio;
-          dy *= ratio;
+          const r = this._stickMaxRadius / dist;
+          dx *= r;
+          dy *= r;
         }
         thumbEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
         this.moveVector.x = dx / this._stickMaxRadius;
@@ -1736,23 +1750,13 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       getMovementInput() {
         let forward = this.moveVector.y;
         let right = this.moveVector.x;
-
         if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) forward -= 1;
         if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) forward += 1;
         if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) right -= 1;
         if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) right += 1;
-
         const len = Math.hypot(right, forward);
-        if (len > 1) {
-          right /= len;
-          forward /= len;
-        }
-
-        const isSprinting =
-          this.touchSprint ||
-          this.keys.has('ShiftLeft') ||
-          this.keys.has('ShiftRight');
-
+        if (len > 1) { right /= len; forward /= len; }
+        const isSprinting = this.touchSprint || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
         return { right, forward, isSprinting };
       }
 
@@ -1769,31 +1773,26 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.camera = camera;
         this.input = inputManager;
         this.collision = collisionSystem;
-
         this.eyeHeight = 1.68;
         this.radius = 0.42;
-        this.walkSpeed = 4.2;
-        this.sprintSpeed = 7.4;
+        this.walkSpeed = 4.6;
+        this.sprintSpeed = 8.2;
         this.lookSensitivity = 0.0022;
-
-        this.yaw = Math.PI;
+        this.yaw = Math.PI * 0.75;
         this.pitch = 0;
         this.bobTimer = 0;
-        this.position = new THREE.Vector3(0, this.eyeHeight, 24);
+
+        const spawn = uvToWorld(WORLD_MAP_DATA.initialSpawn.u, WORLD_MAP_DATA.initialSpawn.v);
+        this.position = new THREE.Vector3(spawn.x, this.eyeHeight, spawn.z);
         this.isMoving = false;
         this.isSprinting = false;
-        this.facingYaw = Math.PI;
-
+        this.facingYaw = this.yaw;
         this.seatedState = null;
         this._syncCamera();
       }
 
-      sitOrLie(seatPos, seatYaw, label) {
-        this.seatedState = {
-          position: seatPos.clone(),
-          yaw: seatYaw,
-          label
-        };
+      sitOrLie(seatPos, seatYaw) {
+        this.seatedState = { position: seatPos.clone(), yaw: seatYaw };
         this.yaw = seatYaw;
         this.pitch = -0.05;
         this.position.copy(seatPos);
@@ -1803,8 +1802,8 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       standUp() {
         if (!this.seatedState) return;
         this.seatedState = null;
-        const groundY = this.collision.getGroundHeight(this.position.x, this.position.z);
-        this.position.y = groundY + this.eyeHeight;
+        const gy = this.collision.getGroundHeight(this.position.x, this.position.z);
+        this.position.y = gy + this.eyeHeight;
         this._syncCamera();
       }
 
@@ -1813,21 +1812,18 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           this.input.consumeLookDelta();
           return;
         }
-
         const look = this.input.consumeLookDelta();
         this.yaw -= look.x * this.lookSensitivity;
         this.pitch -= look.y * this.lookSensitivity;
-        const maxPitch = Math.PI * 0.46;
-        this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch));
+        this.pitch = Math.max(-Math.PI * 0.46, Math.min(Math.PI * 0.46, this.pitch));
 
         const { right, forward, isSprinting } = this.input.getMovementInput();
         this.isSprinting = isSprinting;
-        const hasMoveInput = Math.hypot(right, forward) > 0.15;
+        const hasMove = Math.hypot(right, forward) > 0.15;
 
         if (this.seatedState) {
-          if (hasMoveInput) {
-            this.standUp();
-          } else {
+          if (hasMove) this.standUp();
+          else {
             this.isMoving = false;
             this.position.copy(this.seatedState.position);
             this._syncCamera();
@@ -1838,45 +1834,34 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         const speed = isSprinting ? this.sprintSpeed : this.walkSpeed;
         const forwardVec = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
         const rightVec = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-
         const moveDir = new THREE.Vector3();
         moveDir.addScaledVector(forwardVec, -forward);
         moveDir.addScaledVector(rightVec, right);
 
-        const horizontalSpeed = moveDir.length();
-        this.isMoving = horizontalSpeed > 0.001;
+        this.isMoving = moveDir.length() > 0.001;
         this.facingYaw = Math.atan2(-Math.sin(this.yaw), -Math.cos(this.yaw));
 
         if (this.isMoving) {
           moveDir.normalize();
           const step = speed * dt;
-
           const nextX = this.position.x + moveDir.x * step;
-          if (!this.collision.collidesCircle(nextX, this.position.z, this.radius)) {
-            this.position.x = nextX;
-          }
-
+          if (!this.collision.collidesCircle(nextX, this.position.z, this.radius)) this.position.x = nextX;
           const nextZ = this.position.z + moveDir.z * step;
-          if (!this.collision.collidesCircle(this.position.x, nextZ, this.radius)) {
-            this.position.z = nextZ;
-          }
-
+          if (!this.collision.collidesCircle(this.position.x, nextZ, this.radius)) this.position.z = nextZ;
           this.bobTimer += dt * (isSprinting ? 13 : 9);
         } else {
           this.bobTimer = 0;
         }
 
-        const groundY = this.collision.getGroundHeight(this.position.x, this.position.z);
-        const bobOffset = this.isMoving ? Math.sin(this.bobTimer) * 0.032 : 0;
-        this.position.y = groundY + this.eyeHeight + bobOffset;
-
+        const gy = this.collision.getGroundHeight(this.position.x, this.position.z);
+        const bob = this.isMoving ? Math.sin(this.bobTimer) * 0.032 : 0;
+        this.position.y = gy + this.eyeHeight + bob;
         this._syncCamera();
       }
 
       _syncCamera() {
         this.camera.position.copy(this.position);
-        const euler = new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ');
-        this.camera.quaternion.setFromEuler(euler);
+        this.camera.quaternion.setFromEuler(new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ'));
       }
 
       getForwardRay() {
@@ -1886,272 +1871,126 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
     }
 
-    class FootprintSystem {
-      constructor(scene, getGroundHeight, isOutdoorSnow) {
+    /**
+     * IMG_1974.png の大陸・島・山脈・A〜Uキャンプ地点を3D構築
+     */
+    class WorldMapBuilder {
+      constructor(scene, snowBumpTex) {
         this.scene = scene;
-        this.getGroundHeight = getGroundHeight;
-        this.isOutdoorSnow = isOutdoorSnow;
+        this.snowBumpTex = snowBumpTex;
 
-        this.maxFootprints = 260;
-        this.footprints = [];
-        this.stepAccumulator = 0.65;
-        this.stepSide = 1;
-
-        this.forefootGeo = new THREE.BoxGeometry(0.125, 0.014, 0.14);
-        this.archGeo = new THREE.BoxGeometry(0.085, 0.01, 0.09);
-        this.heelGeo = new THREE.BoxGeometry(0.11, 0.015, 0.075);
-
-        this.snowShadowMat = new THREE.MeshStandardMaterial({
-          color: 0x8eaac4,
-          roughness: 0.95,
-          metalness: 0.0,
-          transparent: true,
-          opacity: 0.88,
-          polygonOffset: true,
-          polygonOffsetFactor: -2,
-          polygonOffsetUnits: -2
-        });
+        this.mainPolyWorld = WORLD_MAP_DATA.mainContinent.polygon.map(([u, v]) => uvToWorld(u, v));
+        this.midPolyWorld = WORLD_MAP_DATA.midIsland.polygon.map(([u, v]) => uvToWorld(u, v));
+        this.southNPolyWorld = WORLD_MAP_DATA.southIslandNorth.polygon.map(([u, v]) => uvToWorld(u, v));
+        this.southSPolyWorld = WORLD_MAP_DATA.southIslandSouth.polygon.map(([u, v]) => uvToWorld(u, v));
       }
 
-      update(dt, player, clearedAreas = []) {
-        const decayRate = 0.022;
-        for (let i = this.footprints.length - 1; i >= 0; i--) {
-          const fp = this.footprints[i];
-          fp.age += dt;
-          fp.life -= decayRate * dt;
-          if (fp.life <= 0) {
-            this.scene.remove(fp.group);
-            fp.forefootMesh.material.dispose();
-            fp.archMesh.material.dispose();
-            fp.heelMesh.material.dispose();
-            this.footprints.splice(i, 1);
-          } else {
-            const op = Math.max(0, fp.life);
-            fp.forefootMesh.material.opacity = op * 0.86;
-            fp.archMesh.material.opacity = op * 0.58;
-            fp.heelMesh.material.opacity = op * 0.92;
-          }
-        }
-
-        if (!player.isMoving) {
-          this.stepAccumulator = Math.max(this.stepAccumulator, 0.65);
-          return;
-        }
-
-        const px = player.position.x;
-        const pz = player.position.z;
-
-        if (!this.isOutdoorSnow(px, pz)) return;
-        for (const area of clearedAreas) {
-          if (area.cleared && Math.hypot(px - area.x, pz - area.z) < area.radius) {
-            return;
-          }
-        }
-
-        const speed = player.isSprinting ? player.sprintSpeed : player.walkSpeed;
-        const strideLength = player.isSprinting ? 1.05 : 0.72;
-        this.stepAccumulator += speed * dt;
-
-        if (this.stepAccumulator >= strideLength) {
-          this.stepAccumulator = 0;
-          this._spawnFootprint(px, pz, player.facingYaw, this.stepSide, player.isSprinting);
-          this.stepSide *= -1;
-        }
-      }
-
-      _spawnFootprint(x, z, facingYaw, side, isSprinting) {
-        if (this.footprints.length >= this.maxFootprints) {
-          const oldest = this.footprints.shift();
-          this.scene.remove(oldest.group);
-          oldest.forefootMesh.material.dispose();
-          oldest.archMesh.material.dispose();
-          oldest.heelMesh.material.dispose();
-        }
-
-        const groundY = this.getGroundHeight(x, z);
-        const forwardX = Math.sin(facingYaw);
-        const forwardZ = Math.cos(facingYaw);
-        const rightX = Math.cos(facingYaw);
-        const rightZ = -Math.sin(facingYaw);
-
-        const lateralOffset = side * 0.11;
-        const fx = x + rightX * lateralOffset + forwardX * 0.04;
-        const fz = z + rightZ * lateralOffset + forwardZ * 0.04;
-
+      build() {
         const group = new THREE.Group();
-        group.position.set(fx, groundY + 0.008, fz);
-        group.rotation.y = facingYaw + side * 0.06;
 
-        const depthScale = isSprinting ? 1.25 : 1.0;
+        // 海面
+        const seaGeo = new THREE.PlaneGeometry(WORLD_MAP_DATA.worldSpan * 1.4, WORLD_MAP_DATA.worldSpan * 1.4);
+        seaGeo.rotateX(-Math.PI / 2);
+        const seaMat = new THREE.MeshStandardMaterial({ color: 0x1b4566, roughness: 0.35, metalness: 0.45 });
+        const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+        seaMesh.position.y = -0.35;
+        seaMesh.receiveShadow = true;
+        group.add(seaMesh);
 
-        const forefootMat = this.snowShadowMat.clone();
-        const archMat = this.snowShadowMat.clone();
-        const heelMat = this.snowShadowMat.clone();
-
-        const forefootMesh = new THREE.Mesh(this.forefootGeo, forefootMat);
-        forefootMesh.position.set(0, 0, 0.075);
-        forefootMesh.scale.set(1, depthScale, 1);
-
-        const archMesh = new THREE.Mesh(this.archGeo, archMat);
-        archMesh.position.set(side * 0.012, -0.001, -0.02);
-        archMesh.scale.set(1, depthScale, 1);
-
-        const heelMesh = new THREE.Mesh(this.heelGeo, heelMat);
-        heelMesh.position.set(0, 0.001, -0.105);
-        heelMesh.scale.set(1, depthScale, 1);
-
-        group.add(forefootMesh, archMesh, heelMesh);
-        this.scene.add(group);
-
-        this.footprints.push({
-          group,
-          forefootMesh,
-          archMesh,
-          heelMesh,
-          age: 0,
-          life: 1.0
-        });
-      }
-    }
-
-    class SnowShovelSystem {
-      constructor(scene, eventBus, colliders) {
-        this.scene = scene;
-        this.eventBus = eventBus;
-        this.colliders = colliders;
-        this.piles = [];
-
-        this.snowMat = new THREE.MeshStandardMaterial({
-          color: 0xf0f7fc,
-          roughness: 0.85,
+        const landMat = new THREE.MeshStandardMaterial({
+          color: 0xeef6fc,
+          bumpMap: this.snowBumpTex,
+          bumpScale: 0.05,
+          roughness: 0.88,
           metalness: 0.02
         });
-        this.clearedPatchMat = new THREE.MeshStandardMaterial({
-          color: 0xc2d5e6,
-          roughness: 0.9,
-          metalness: 0.05,
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-          polygonOffsetUnits: -1
-        });
 
-        this._createInitialSnowPiles();
-      }
-
-      _createInitialSnowPiles() {
-        const configs = [
-          { id: 'pile_south_entry', label: '基地正面エントランス雪山', x: -3.2, z: 20.5, radius: 2.1, height: 0.85 },
-          { id: 'pile_east_path', label: '格納庫前アプローチ雪山', x: 11.5, z: 18.5, radius: 2.2, height: 0.9 },
-          { id: 'pile_west_storage', label: '倉庫前雪吹きだまり', x: -27.5, z: 4.5, radius: 2.0, height: 0.8 },
-          { id: 'pile_obs_deck', label: '屋外観測所アプローチ雪山', x: 15.5, z: -11.5, radius: 2.0, height: 0.78 }
-        ];
-
-        for (const cfg of configs) {
-          const group = new THREE.Group();
-          group.position.set(cfg.x, 0, cfg.z);
-
-          const moundGeo = new THREE.ConeGeometry(cfg.radius, cfg.height, 14);
-          const moundMesh = new THREE.Mesh(moundGeo, this.snowMat);
-          moundMesh.position.y = cfg.height * 0.5;
-          moundMesh.castShadow = true;
-          moundMesh.receiveShadow = true;
-          group.add(moundMesh);
-
-          const patchGeo = new THREE.CircleGeometry(cfg.radius * 0.95, 18);
-          patchGeo.rotateX(-Math.PI / 2);
-          const patchMesh = new THREE.Mesh(patchGeo, this.clearedPatchMat);
-          patchMesh.position.y = 0.006;
-          patchMesh.visible = false;
-          group.add(patchMesh);
-
-          this.scene.add(group);
-
-          const collider = {
-            minX: cfg.x - cfg.radius * 0.65,
-            maxX: cfg.x + cfg.radius * 0.65,
-            minZ: cfg.z - cfg.radius * 0.65,
-            maxZ: cfg.z + cfg.radius * 0.65
-          };
-          this.colliders.push(collider);
-
-          this.piles.push({
-            ...cfg,
-            group,
-            moundMesh,
-            patchMesh,
-            collider,
-            progress: 0,
-            cleared: false
+        const addPolygonLand = (polyWorld, height = 0.45) => {
+          const shape = new THREE.Shape();
+          polyWorld.forEach((pt, idx) => {
+            // ShapeのYはextrude後に-Zになるので、zを反転してShape座標にする
+            if (idx === 0) shape.moveTo(pt.x, -pt.z);
+            else shape.lineTo(pt.x, -pt.z);
           });
-        }
-      }
+          shape.closePath();
 
-      shovelPile(pileId) {
-        const pile = this.piles.find((p) => p.id === pileId);
-        if (!pile || pile.cleared) return null;
+          const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+          geo.rotateX(-Math.PI / 2);
+          const mesh = new THREE.Mesh(geo, landMat);
+          mesh.position.y = -0.35;
+          mesh.receiveShadow = true;
+          group.add(mesh);
+        };
 
-        pile.progress = Math.min(1, pile.progress + 0.35);
-        const scaleY = Math.max(0.05, 1 - pile.progress);
-        const scaleXZ = Math.max(0.25, 1 - pile.progress * 0.65);
-        pile.moundMesh.scale.set(scaleXZ, scaleY, scaleXZ);
-        pile.moundMesh.position.y = (pile.height * scaleY) * 0.5;
+        addPolygonLand(this.mainPolyWorld, 0.45);
+        addPolygonLand(this.midPolyWorld, 0.45);
+        addPolygonLand(this.southNPolyWorld, 0.45);
+        addPolygonLand(this.southSPolyWorld, 0.45);
 
-        if (pile.progress >= 1 - 1e-4) {
-          pile.progress = 1;
-          pile.cleared = true;
-          pile.moundMesh.visible = false;
-          pile.patchMesh.visible = true;
-          const idx = this.colliders.indexOf(pile.collider);
-          if (idx !== -1) this.colliders.splice(idx, 1);
-        }
-
-        this.eventBus.emit('shovel:used', {
-          id: pile.id,
-          label: pile.label,
-          progress: pile.progress,
-          cleared: pile.cleared
+        // 茶色の「山みゃく」
+        const ridgePts = WORLD_MAP_DATA.mountainRidge.map(([u, v]) => {
+          const p = uvToWorld(u, v);
+          return new THREE.Vector3(p.x, 0.2, p.z);
         });
-        return pile;
+        const curve = new THREE.CatmullRomCurve3(ridgePts);
+        const ridgeTube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 24, 2.2, 8, false),
+          new THREE.MeshStandardMaterial({ color: 0x6e533d, roughness: 0.9 })
+        );
+        ridgeTube.scale.set(1, 1.4, 1);
+        group.add(ridgeTube);
+
+        // 緑色の「初期」地点マーカー
+        const spawnPt = uvToWorld(WORLD_MAP_DATA.initialSpawn.u, WORLD_MAP_DATA.initialSpawn.v);
+        const spawnMarker = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.1, 1.4, 2.2, 12),
+          new THREE.MeshStandardMaterial({ color: 0x2ecc71, emissive: 0x168042, emissiveIntensity: 0.7 })
+        );
+        spawnMarker.position.set(spawnPt.x, 1.2, spawnPt.z);
+        group.add(spawnMarker);
+
+        // キャンプ地点 A〜U のマーカー柱
+        const campMat = new THREE.MeshStandardMaterial({ color: 0xf39c12, emissive: 0xb36b00, emissiveIntensity: 0.5 });
+        for (const c of WORLD_MAP_DATA.camps) {
+          const p = uvToWorld(c.u, c.v);
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 2.6, 8), campMat);
+          post.position.set(p.x, 1.4, p.z);
+          group.add(post);
+        }
+
+        this.scene.add(group);
       }
 
-      findInteractable(origin, direction, maxDistance = 3.6) {
-        for (const pile of this.piles) {
-          if (pile.cleared) continue;
-          const center = new THREE.Vector3(pile.x, pile.height * 0.4, pile.z);
-          const dist = origin.distanceTo(center);
-          if (dist <= maxDistance) {
-            const toPile = center.clone().sub(origin).normalize();
-            if (direction.dot(toPile) > 0.68) {
-              const pct = Math.round(pile.progress * 100);
-              return {
-                type: 'shovel',
-                id: pile.id,
-                prompt: `[E] 雪かきをする: ${pile.label} (${pct}%)`,
-                action: () => this.shovelPile(pile.id)
-              };
-            }
-          }
+      getGroundHeight(x, z) {
+        if (Math.abs(x) <= 28 && Math.abs(z) <= 18) return 0.25;
+        if (
+          pointInPolygon(x, z, this.mainPolyWorld) ||
+          pointInPolygon(x, z, this.midPolyWorld) ||
+          pointInPolygon(x, z, this.southNPolyWorld) ||
+          pointInPolygon(x, z, this.southSPolyWorld)
+        ) {
+          return 0.1;
         }
-        return null;
+        return -0.35;
+      }
+
+      isOnLand(x, z) {
+        return (
+          pointInPolygon(x, z, this.mainPolyWorld) ||
+          pointInPolygon(x, z, this.midPolyWorld) ||
+          pointInPolygon(x, z, this.southNPolyWorld) ||
+          pointInPolygon(x, z, this.southSPolyWorld)
+        );
       }
     }
 
     class TimeSystem {
-      constructor(eventBus, options = {}) {
+      constructor(eventBus) {
         this.eventBus = eventBus;
-        this.day = options.day ?? 1;
-        this.secondsOfDay = options.secondsOfDay ?? 8 * 3600;
-        this.timeScale = options.timeScale ?? 60;
-        this._uiAccumulator = 0;
-      }
-
-      advanceHours(hours) {
-        this.secondsOfDay += hours * 3600;
-        while (this.secondsOfDay >= 86400) {
-          this.secondsOfDay -= 86400;
-          this.day += 1;
-        }
-        this.eventBus.emit('time:tick', this.getSnapshot());
+        this.day = 1;
+        this.secondsOfDay = 8 * 3600;
+        this.timeScale = 60;
+        this._acc = 0;
       }
 
       update(dt) {
@@ -2160,1246 +1999,132 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           this.secondsOfDay -= 86400;
           this.day += 1;
         }
-
-        this._uiAccumulator += dt;
-        if (this._uiAccumulator >= 0.25) {
-          this._uiAccumulator = 0;
+        this._acc += dt;
+        if (this._acc >= 0.25) {
+          this._acc = 0;
           this.eventBus.emit('time:tick', this.getSnapshot());
         }
       }
 
       getSnapshot() {
-        const totalSec = Math.floor(this.secondsOfDay);
-        const hours = Math.floor(totalSec / 3600);
-        const minutes = Math.floor((totalSec % 3600) / 60);
-        const seconds = totalSec % 60;
+        const total = Math.floor(this.secondsOfDay);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
         const pad = (n) => String(n).padStart(2, '0');
         return {
           day: this.day,
-          secondsOfDay: this.secondsOfDay,
           normalizedDay: this.secondsOfDay / 86400,
-          formatted: `DAY ${String(this.day).padStart(3, '0')} | ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+          formatted: `DAY ${String(this.day).padStart(3, '0')} | ${pad(h)}:${pad(m)}:${pad(s)}`
         };
       }
     }
 
     class EnvironmentSystem {
-      constructor(scene, eventBus, flagTexture, snowBumpTex, colliders) {
+      constructor(scene, flagTexture) {
         this.scene = scene;
-        this.eventBus = eventBus;
         this.flagTexture = flagTexture;
-        this.snowBumpTex = snowBumpTex;
-        this.colliders = colliders;
-
         this.skyColorDay = new THREE.Color(0x9ec6e2);
-        this.skyColorTwilight = new THREE.Color(0x3f5670);
         this.skyColorNight = new THREE.Color(0x09111c);
 
         this.hemiLight = new THREE.HemisphereLight(0xe6f3ff, 0x7d92a6, 1.25);
         this.scene.add(this.hemiLight);
 
-        this.sunLight = new THREE.DirectionalLight(0xfff5e4, 1.95);
+        this.sunLight = new THREE.DirectionalLight(0xfff5e4, 1.9);
         this.sunLight.position.set(60, 80, 40);
-        this.sunLight.castShadow = true;
-        this.sunLight.shadow.mapSize.set(2048, 2048);
-        this.sunLight.shadow.camera.near = 10;
-        this.sunLight.shadow.camera.far = 260;
-        const d = 75;
-        this.sunLight.shadow.camera.left = -d;
-        this.sunLight.shadow.camera.right = d;
-        this.sunLight.shadow.camera.top = d;
-        this.sunLight.shadow.camera.bottom = -d;
         this.scene.add(this.sunLight);
 
-        this.fog = new THREE.FogExp2(0x9ec6e2, 0.0035);
+        this.fog = new THREE.FogExp2(0x9ec6e2, 0.0055);
         this.scene.fog = this.fog;
         this.scene.background = this.skyColorDay.clone();
-
-        this.isFlagRaised = true;
-        this.flagHoistLevel = 1.0;
-        this.flagMinY = 1.45;
-        this.flagMaxY = 7.65;
-
-        this._buildTerrain();
-        this._buildFlagpole(0, 19.5);
-        this._buildPolarLandmarks();
       }
 
-      _buildTerrain() {
-        const size = 640;
-        const segments = 150;
-        const geo = new THREE.PlaneGeometry(size, size, segments, segments);
-        geo.rotateX(-Math.PI / 2);
-
-        const pos = geo.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          const x = pos.getX(i);
-          const z = pos.getZ(i);
-          const distFromCenter = Math.hypot(x, z);
-          const flattenMask = THREE.MathUtils.smoothstep(distFromCenter, 34, 95);
-          const wave1 = Math.sin(x * 0.025) * Math.cos(z * 0.025) * 4.4;
-          const wave2 = Math.sin(x * 0.07 + 1.2) * Math.sin(z * 0.06) * 1.3;
-          const ridge = Math.max(0, distFromCenter - 115) * 0.15 * (0.6 + 0.4 * Math.sin(x * 0.02));
-          const y = -0.02 + (wave1 + wave2 + ridge) * flattenMask;
-          pos.setY(i, y);
-        }
-        geo.computeVertexNormals();
-
-        const snowMat = new THREE.MeshStandardMaterial({
-          color: 0xeef6fc,
-          bumpMap: this.snowBumpTex,
-          bumpScale: 0.045,
-          roughness: 0.88,
-          metalness: 0.02
-        });
-
-        const terrain = new THREE.Mesh(geo, snowMat);
-        terrain.receiveShadow = true;
-        this.scene.add(terrain);
-      }
-
-      _buildFlagpole(x, z) {
-        this.flagpolePos = new THREE.Vector3(x, 0, z);
-        const poleGroup = new THREE.Group();
-        poleGroup.position.set(x, 0, z);
-
-        const baseMat = new THREE.MeshStandardMaterial({ color: 0x394552, roughness: 0.5, metalness: 0.7 });
-        const poleMat = new THREE.MeshStandardMaterial({ color: 0xd5dfe8, roughness: 0.28, metalness: 0.85 });
-
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 0.24, 16), baseMat);
-        base.position.y = 0.12;
-        base.castShadow = true;
-        base.receiveShadow = true;
-        poleGroup.add(base);
-
-        const poleHeight = 8.4;
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, poleHeight, 12), poleMat);
-        pole.position.y = poleHeight * 0.5 + 0.12;
-        pole.castShadow = true;
-        poleGroup.add(pole);
-
-        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), poleMat);
-        finial.position.y = poleHeight + 0.16;
-        poleGroup.add(finial);
-
-        const flagW = 2.6;
-        const flagH = 1.3;
-        const flagGeo = new THREE.PlaneGeometry(flagW, flagH, 24, 10);
-        flagGeo.translate(flagW * 0.5, 0, 0);
-        this._flagBasePos = Float32Array.from(flagGeo.attributes.position.array);
-        this.flagGeo = flagGeo;
-
-        const flagMat = new THREE.MeshStandardMaterial({
-          map: this.flagTexture,
-          roughness: 0.65,
-          metalness: 0.05,
-          side: THREE.DoubleSide
-        });
-
-        this.flagMesh = new THREE.Mesh(flagGeo, flagMat);
-        this.flagMesh.position.set(0.07, this.flagMaxY, 0);
-        this.flagMesh.castShadow = true;
-        poleGroup.add(this.flagMesh);
-
-        this.scene.add(poleGroup);
-
-        this.colliders.push({
-          minX: x - 0.5,
-          maxX: x + 0.5,
-          minZ: z - 0.5,
-          maxZ: z + 0.5
-        });
-      }
-
-      toggleFlagHoist() {
-        this.isFlagRaised = !this.isFlagRaised;
-        this.eventBus.emit('flag:hoistChanged', { isRaised: this.isFlagRaised });
-      }
-
-      findInteractable(origin, direction, maxDistance = 3.8) {
-        if (!this.flagpolePos) return null;
-        const targetPos = new THREE.Vector3(this.flagpolePos.x, 1.3, this.flagpolePos.z);
-        const dist = origin.distanceTo(targetPos);
-        if (dist <= maxDistance) {
-          const toPole = targetPos.clone().sub(origin).normalize();
-          if (direction.dot(toPole) > 0.65) {
-            return {
-              type: 'flag',
-              id: 'anapoe_flagpole',
-              prompt: this.isFlagRaised ? '[E] A.N.A.P.O.E. 旗を下ろす' : '[E] A.N.A.P.O.E. 旗を掲揚する',
-              action: () => this.toggleFlagHoist()
-            };
-          }
-        }
-        return null;
-      }
-
-      _buildPolarLandmarks() {
-        const rockMat = new THREE.MeshStandardMaterial({ color: 0x3b4856, roughness: 0.9, metalness: 0.05 });
-        const iceMat = new THREE.MeshStandardMaterial({ color: 0xb7d8ee, roughness: 0.25, metalness: 0.1 });
-
-        const peaks = [
-          [-95, -120, 32, 42, rockMat],
-          [-45, -145, 40, 54, rockMat],
-          [55, -135, 36, 48, rockMat],
-          [115, -110, 30, 38, rockMat],
-          [-75, 95, 14, 10, iceMat],
-          [85, 105, 18, 12, iceMat]
-        ];
-
-        for (const [px, pz, rad, h, mat] of peaks) {
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 7), mat);
-          cone.position.set(px, h * 0.45 - 1, pz);
-          cone.rotation.y = px * 0.1;
-          this.scene.add(cone);
-        }
-      }
-
-      updateByTime(normalizedDay, elapsedSec = 0, dt = 0.016) {
+      updateByTime(normalizedDay) {
         const sunAngle = (normalizedDay - 0.25) * Math.PI * 2;
-        const radius = 110;
-        this.sunLight.position.set(Math.cos(sunAngle) * radius, Math.sin(sunAngle) * radius, 35);
-
-        const elevation = Math.sin(sunAngle);
-        const dayFactor = THREE.MathUtils.clamp((elevation + 0.15) / 0.65, 0, 1);
-        const twilightFactor = 1 - Math.abs(elevation) / 0.35;
-        const clampTwilight = THREE.MathUtils.clamp(twilightFactor, 0, 1);
-
-        const skyCol = this.skyColorNight.clone().lerp(this.skyColorDay, dayFactor);
-        skyCol.lerp(this.skyColorTwilight, clampTwilight * 0.45);
-
-        this.scene.background.copy(skyCol);
-        this.fog.color.copy(skyCol);
-
-        this.sunLight.intensity = THREE.MathUtils.lerp(0.12, 1.95, dayFactor);
-        this.hemiLight.intensity = THREE.MathUtils.lerp(0.32, 1.25, dayFactor);
-
-        const targetHoist = this.isFlagRaised ? 1.0 : 0.0;
-        this.flagHoistLevel += (targetHoist - this.flagHoistLevel) * Math.min(1, dt * 3.2);
-
-        if (this.flagMesh) {
-          this.flagMesh.position.y = THREE.MathUtils.lerp(this.flagMinY, this.flagMaxY, this.flagHoistLevel);
-        }
-
-        if (this.flagGeo && this._flagBasePos) {
-          const pos = this.flagGeo.attributes.position;
-          const base = this._flagBasePos;
-          const windStrength = 0.35 + 0.65 * this.flagHoistLevel;
-          for (let i = 0; i < pos.count; i++) {
-            const bx = base[i * 3];
-            const by = base[i * 3 + 1];
-            const bz = base[i * 3 + 2];
-            const pinFactor = Math.max(0, bx / 2.6);
-            const waveZ = Math.sin(bx * 2.8 - elapsedSec * 4.5 + by) * 0.14 * pinFactor * windStrength;
-            const waveY = Math.cos(bx * 2.2 - elapsedSec * 3.2) * 0.04 * pinFactor * windStrength;
-            pos.setXYZ(i, bx, by + waveY, bz + waveZ);
-          }
-          pos.needsUpdate = true;
-          this.flagGeo.computeVertexNormals();
-        }
+        this.sunLight.position.set(Math.cos(sunAngle) * 110, Math.sin(sunAngle) * 110, 35);
+        const dayFactor = THREE.MathUtils.clamp((Math.sin(sunAngle) + 0.15) / 0.65, 0, 1);
+        this.scene.background.copy(this.skyColorNight).lerp(this.skyColorDay, dayFactor);
+        this.fog.color.copy(this.scene.background);
+        this.sunLight.intensity = THREE.MathUtils.lerp(0.15, 1.9, dayFactor);
+        this.hemiLight.intensity = THREE.MathUtils.lerp(0.35, 1.25, dayFactor);
       }
     }
 
-    class DoorSystem {
-      constructor(scene, eventBus) {
-        this.scene = scene;
-        this.eventBus = eventBus;
-        this.doors = [];
-      }
-
-      createDoor({
-        id,
-        label,
-        width = 1.24,
-        height = 2.2,
-        thickness = 0.09,
-        position,
-        rotationY = 0,
-        openSign = -1,
-        isOpen = false
-      }) {
-        const pivot = new THREE.Group();
-        pivot.position.set(position.x, position.y, position.z);
-        pivot.rotation.y = rotationY;
-
-        const doorMat = new THREE.MeshStandardMaterial({ color: 0x566e82, roughness: 0.42, metalness: 0.6 });
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(width, height, thickness), doorMat);
-        panel.position.set(width * 0.5, height * 0.5, 0);
-        panel.castShadow = true;
-        panel.receiveShadow = true;
-        panel.userData.doorId = id;
-        pivot.add(panel);
-
-        const glassMat = new THREE.MeshStandardMaterial({
-          color: 0x9ec9e2,
-          roughness: 0.15,
-          metalness: 0.2,
-          transparent: true,
-          opacity: 0.65
-        });
-        const windowPane = new THREE.Mesh(new THREE.BoxGeometry(width * 0.26, height * 0.36, thickness + 0.02), glassMat);
-        windowPane.position.set(width * 0.65, height * 0.64, 0);
-        windowPane.userData.doorId = id;
-        pivot.add(windowPane);
-
-        const handleMat = new THREE.MeshStandardMaterial({ color: 0xe09b3d, roughness: 0.32, metalness: 0.72 });
-        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, thickness + 0.07), handleMat);
-        handle.position.set(width - 0.16, 1.05, 0);
-        handle.userData.doorId = id;
-        pivot.add(handle);
-
-        this.scene.add(pivot);
-
-        const openAngle = openSign * Math.PI * 0.48;
-        const doorEntry = {
-          id,
-          label,
-          pivot,
-          panel,
-          isOpen,
-          baseRotationY: rotationY,
-          openAngle,
-          currentAngle: isOpen ? openAngle : 0,
-          targetAngle: isOpen ? openAngle : 0
-        };
-        pivot.rotation.y = rotationY + doorEntry.currentAngle;
-        this.doors.push(doorEntry);
-        return doorEntry;
-      }
-
-      toggleDoor(doorId) {
-        const door = this.doors.find((d) => d.id === doorId);
-        if (!door) return null;
-        door.isOpen = !door.isOpen;
-        door.targetAngle = door.isOpen ? door.openAngle : 0;
-        this.eventBus.emit('door:toggled', {
-          id: door.id,
-          label: door.label,
-          isOpen: door.isOpen
-        });
-        return door;
-      }
-
-      update(dt) {
-        const speed = 7.5;
-        for (const door of this.doors) {
-          const diff = door.targetAngle - door.currentAngle;
-          if (Math.abs(diff) > 0.001) {
-            door.currentAngle += diff * Math.min(1, speed * dt);
-            door.pivot.rotation.y = door.baseRotationY + door.currentAngle;
-          }
-        }
-      }
-
-      findInteractable(origin, direction, maxDistance = 3.0) {
-        const raycaster = new THREE.Raycaster(origin, direction, 0.1, maxDistance);
-        const meshes = this.doors.filter((d) => !d.isOpen).map((d) => d.panel);
-        const hits = raycaster.intersectObjects(meshes, false);
-        if (hits.length > 0) {
-          const doorId = hits[0].object.userData.doorId;
-          const door = this.doors.find((d) => d.id === doorId);
-          if (door) {
-            return {
-              type: 'door',
-              id: door.id,
-              prompt: `[E] ${door.label} を開ける`,
-              action: () => this.toggleDoor(door.id)
-            };
-          }
-        }
-
-        for (const door of this.doors) {
-          if (!door.isOpen) continue;
-          const pivotPos = door.pivot.position;
-          if (origin.distanceTo(pivotPos) <= maxDistance) {
-            const toDoor = pivotPos.clone().sub(origin).normalize();
-            if (direction.dot(toDoor) > 0.72) {
-              return {
-                type: 'door',
-                id: door.id,
-                prompt: `[E] ${door.label} を閉める`,
-                action: () => this.toggleDoor(door.id)
-              };
-            }
-          }
-        }
-        return null;
-      }
-    }
-
+    /**
+     * 初期地点に配置する観測ステーション＆PCワークステーション
+     */
     class StationBuilder {
-      constructor(scene, doorSystem, propSystem, flagTexture, panelTex, floorTex, appRef) {
+      constructor(scene, propSystem, panelTex, floorTex, appRef) {
         this.scene = scene;
-        this.doorSystem = doorSystem;
         this.propSystem = propSystem;
-        this.flagTexture = flagTexture;
         this.app = appRef;
         this.colliders = [];
-        this.zones = [];
 
-        this.wallMat = new THREE.MeshStandardMaterial({ map: panelTex, color: 0xe3ecf4, roughness: 0.58, metalness: 0.2 });
-        this.accentWallMat = new THREE.MeshStandardMaterial({ color: 0x354f68, roughness: 0.48, metalness: 0.38 });
-        this.ceilingMat = new THREE.MeshStandardMaterial({ color: 0xc2d0dc, roughness: 0.7, metalness: 0.2 });
-        this.ceilingLightMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          emissive: 0xdff2ff,
-          emissiveIntensity: 1.4,
-          roughness: 0.2
-        });
-        this.floorMat = new THREE.MeshStandardMaterial({ map: floorTex, color: 0xc8d2dc, roughness: 0.72, metalness: 0.25 });
-        this.steelMat = new THREE.MeshStandardMaterial({ color: 0x7d8f9e, roughness: 0.32, metalness: 0.8 });
+        this.wallMat = new THREE.MeshStandardMaterial({ map: panelTex, color: 0xe3ecf4, roughness: 0.58 });
+        this.floorMat = new THREE.MeshStandardMaterial({ map: floorTex, color: 0xc8d2dc, roughness: 0.72 });
+        this.woodMat = new THREE.MeshStandardMaterial({ color: 0x946e48, roughness: 0.65 });
         this.darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x26303a, roughness: 0.42, metalness: 0.72 });
-        this.woodMat = new THREE.MeshStandardMaterial({ color: 0x946e48, roughness: 0.65, metalness: 0.05 });
-        this.fabricMat = new THREE.MeshStandardMaterial({ color: 0x3b5d7a, roughness: 0.85, metalness: 0.02 });
-        this.blanketMat = new THREE.MeshStandardMaterial({ color: 0x24425c, roughness: 0.9, metalness: 0.0 });
-        this.hazardMat = new THREE.MeshStandardMaterial({ color: 0xd98a2b, roughness: 0.4, metalness: 0.4 });
       }
 
-      buildN04Station() {
-        this.group = new THREE.Group();
-        this.scene.add(this.group);
-
-        const basePlatform = new THREE.Mesh(new THREE.BoxGeometry(56, 0.24, 36), this.accentWallMat);
-        basePlatform.position.set(0, -0.1, 0);
-        basePlatform.receiveShadow = true;
-        this.group.add(basePlatform);
-
-        // 北側4室
-        this._createRoom({ name: '管理室 (Administration)', x: -18, z: -8, w: 8, d: 8, h: 3.2, doorSide: 'south', doorLabel: '管理室ドア' });
-        this._createRoom({ name: '気象観測室 (Meteorology)', x: -9, z: -8, w: 8, d: 8, h: 3.2, doorSide: 'south', doorLabel: '気象観測室ドア' });
-        this._createRoom({ name: '研究室 (Research Lab)', x: 0, z: -8, w: 9, d: 8, h: 3.2, doorSide: 'south', doorLabel: '研究室ドア' });
-        this._createRoom({ name: '通信室 (Communications)', x: 9.5, z: -8, w: 8, d: 8, h: 3.2, doorSide: 'south', doorLabel: '通信室ドア' });
-
-        // 南側4室
-        this._createRoom({ name: '発電室 (Power Plant)', x: -18, z: 8, w: 8, d: 8, h: 3.4, doorSide: 'north', doorLabel: '発電室ドア' });
-        this._createRoom({ name: '機械室 (Mechanical)', x: -9, z: 8, w: 8, d: 8, h: 3.4, doorSide: 'north', doorLabel: '機械室ドア' });
-        this._createRoom({ name: '居住区 (Quarters)', x: 0, z: 8, w: 9, d: 8, h: 3.0, doorSide: 'north', doorLabel: '居住区ドア' });
-        this._createRoom({ name: '食堂 (Mess Hall)', x: 9.5, z: 8, w: 8, d: 8, h: 3.0, doorSide: 'north', doorLabel: '食堂ドア' });
-
-        // 西側倉庫 & 東側格納庫
-        this._createRoom({ name: '倉庫 (Storage)', x: -24, z: 0, w: 6, d: 8, h: 3.2, doorSide: 'east', doorLabel: '倉庫ドア' });
-        this._createRoom({ name: '整備格納庫 (Hangar)', x: 19, z: 8, w: 10, d: 10, h: 4.2, doorSide: 'west', doorLabel: '整備格納庫ドア' });
-
-        this._buildOutdoorObservationDeck(18, -16);
-        this._buildDetailedFurnishings();
-        this._buildWallEmblemPlaques();
-        this._addInteriorLights();
-
-        return { colliders: this.colliders, zones: this.zones };
-      }
-
-      _createRoom({ name, x, z, w, d, h, doorSide, doorLabel }) {
-        const wallThick = 0.26;
-        const doorWidth = 1.32;
-        const doorHeight = 2.2;
-        const floorTopY = 0.16;
-
-        this.zones.push({ name, minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
-
-        const floor = new THREE.Mesh(new THREE.BoxGeometry(w, floorTopY, d), this.floorMat);
-        floor.position.set(x, floorTopY * 0.5, z);
-        floor.receiveShadow = true;
-        this.group.add(floor);
-
-        const ceiling = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, d), this.ceilingMat);
-        ceiling.position.set(x, h + floorTopY, z);
-        this.group.add(ceiling);
-
-        for (const offsetZ of [-d * 0.22, d * 0.22]) {
-          const lightFixture = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, 0.05, 0.28), this.ceilingLightMat);
-          lightFixture.position.set(x, h + floorTopY - 0.09, z + offsetZ);
-          this.group.add(lightFixture);
-        }
-
-        const sides = [
-          { key: 'north', cx: x, cz: z - d / 2, len: w, rotY: 0 },
-          { key: 'south', cx: x, cz: z + d / 2, len: w, rotY: 0 },
-          { key: 'west', cx: x - w / 2, cz: z, len: d, rotY: Math.PI / 2 },
-          { key: 'east', cx: x + w / 2, cz: z, len: d, rotY: Math.PI / 2 }
-        ];
-
-        for (const side of sides) {
-          if (side.key !== doorSide) {
-            this._addWallSegment(side.cx, side.cz, side.len, h, wallThick, side.rotY, floorTopY);
-          } else {
-            const isHorizontal = side.key === 'north' || side.key === 'south';
-            const sideLen = (side.len - doorWidth) * 0.5;
-
-            if (isHorizontal) {
-              this._addWallSegment(side.cx - (doorWidth * 0.5 + sideLen * 0.5), side.cz, sideLen, h, wallThick, 0, floorTopY);
-              this._addWallSegment(side.cx + (doorWidth * 0.5 + sideLen * 0.5), side.cz, sideLen, h, wallThick, 0, floorTopY);
-              const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, h - doorHeight, wallThick), this.wallMat);
-              lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
-              this.group.add(lintel);
-
-              const isSouth = side.key === 'south';
-              const hingeX = isSouth ? side.cx - doorWidth * 0.5 : side.cx + doorWidth * 0.5;
-              const hingeZ = side.cz + (isSouth ? 0.14 : -0.14);
-              const doorRotY = isSouth ? 0 : Math.PI;
-
-              this.doorSystem.createDoor({
-                id: `door_${name}`,
-                label: doorLabel,
-                width: doorWidth - 0.04,
-                height: doorHeight,
-                position: { x: hingeX, y: floorTopY, z: hingeZ },
-                rotationY: doorRotY,
-                openSign: -1,
-                isOpen: false
-              });
-            } else {
-              this._addWallSegment(side.cx, side.cz - (doorWidth * 0.5 + sideLen * 0.5), sideLen, h, wallThick, Math.PI / 2, floorTopY);
-              this._addWallSegment(side.cx, side.cz + (doorWidth * 0.5 + sideLen * 0.5), sideLen, h, wallThick, Math.PI / 2, floorTopY);
-              const lintel = new THREE.Mesh(new THREE.BoxGeometry(wallThick, h - doorHeight, doorWidth), this.wallMat);
-              lintel.position.set(side.cx, floorTopY + doorHeight + (h - doorHeight) * 0.5, side.cz);
-              this.group.add(lintel);
-
-              const isEast = side.key === 'east';
-              const hingeX = side.cx + (isEast ? 0.14 : -0.14);
-              const hingeZ = side.cz + (isEast ? doorWidth * 0.5 : -doorWidth * 0.5);
-              const doorRotY = isEast ? -Math.PI * 0.5 : Math.PI * 0.5;
-
-              this.doorSystem.createDoor({
-                id: `door_${name}`,
-                label: doorLabel,
-                width: doorWidth - 0.04,
-                height: doorHeight,
-                position: { x: hingeX, y: floorTopY, z: hingeZ },
-                rotationY: doorRotY,
-                openSign: -1,
-                isOpen: false
-              });
-            }
-          }
-        }
-      }
-
-      _addWallSegment(cx, cz, length, height, thickness, rotY, baseY = 0.16) {
-        if (length <= 0.05) return;
-        const isHorizontal = Math.abs(Math.cos(rotY)) > 0.5;
-        const geoW = isHorizontal ? length : thickness;
-        const geoD = isHorizontal ? thickness : length;
-
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(geoW, height, geoD), this.wallMat);
-        mesh.position.set(cx, baseY + height * 0.5, cz);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        this.group.add(mesh);
-
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(geoW + 0.02, 0.12, geoD + 0.02), this.darkMetalMat);
-        trim.position.set(cx, baseY + 0.06, cz);
-        this.group.add(trim);
-
-        this.colliders.push({ minX: cx - geoW * 0.5, maxX: cx + geoW * 0.5, minZ: cz - geoD * 0.5, maxZ: cz + geoD * 0.5 });
-      }
-
-      _buildDetailedFurnishings() {
-        const y0 = 0.16;
-
-        // 1. 管理室PCデスク（メール・在外投票・基地OS対応）
-        this._createDeskWithMonitors({
-          id: 'admin_desk',
-          title: 'COMMAND & ADMINISTRATION PC',
-          x: -19.5, z: -10.3, w: 2.4, d: 0.95, y0,
-          defaultTab: 'mail',
-          screenTitle: 'A.N.A.P.O.E. MAIL & VOTE',
-          screenLines: [
-            'USER: OBSERVER-N04',
-            'SATCOM: CONNECTED (PORT ATLANTIS)',
-            'UNREAD MAIL: 2 | BALLOT: OPEN',
-            'PRESS [E] TO OPEN WORKSTATION'
-          ]
-        });
-        this._createChair('chair_admin_1', -19.5, -9.35, y0, Math.PI);
-
-        // 2. 気象観測室コンソール（音響観測・気象テレメトリ対応）
-        this._createLabBench({
-          id: 'meteo_bench',
-          title: 'ACOUSTIC & METEO WORKSTATION',
-          x: -9.0, z: -10.5, w: 3.2, d: 1.05, y0,
-          mode: 'meteo',
-          defaultTab: 'acoustic'
-        });
-        this._createChair('chair_meteo_1', -9.8, -9.45, y0, Math.PI);
-        this._createChair('chair_meteo_2', -8.2, -9.45, y0, Math.PI);
-
-        // 3. 研究室：氷床コア分析PC（氷床研究タブ直通）
-        this._createLabBench({
-          id: 'research_bench',
-          title: 'ICE CORE RESEARCH WORKSTATION',
-          x: 0.0, z: -10.5, w: 3.6, d: 1.15, y0,
-          mode: 'lab',
-          defaultTab: 'ice'
-        });
-        this._createChair('chair_lab_1', -1.0, -9.4, y0, Math.PI);
-        this._createChair('chair_lab_2', 1.0, -9.4, y0, Math.PI);
-
-        // 4. 通信室：衛星通信ラック2基（メール・在外投票アップリンク）
-        this._createServerRack('comm_rack_1', 'SATCOM MAIL & BALLOT RELAY A', 11.0, -10.6, y0);
-        this._createServerRack('comm_rack_2', 'HYDROPHONE TELEMETRY RACK B', 12.4, -10.6, y0);
-
-        // 5. 発電室
-        this._createGeneratorUnit('gen_unit_1', 'MAIN DIESEL GENERATOR #1', -19.6, 9.6, y0);
-        this._createGeneratorUnit('gen_unit_2', 'BACKUP GENERATOR #2', -16.2, 9.6, y0);
-
-        // 6. 機械室
-        this._createWaterTank('water_tank_1', 'THERMAL WATER & BOILER TANK', -9.0, 9.8, y0);
-
-        // 7. 居住区（私物ノートPC付きベッドサイドも操作可能）
-        this._createBed('bed_1', '隊員用ベッド A', -2.3, 9.8, y0, Math.PI);
-        this._createBed('bed_2', '隊員用ベッド B', 2.3, 9.8, y0, Math.PI);
-
-        // 8. 食堂
-        this._createDiningTable('dining_table', 9.5, 8.8, 2.8, 1.1, y0);
-        this._createChair('chair_mess_n1', 8.6, 7.85, y0, 0);
-        this._createChair('chair_mess_n2', 10.4, 7.85, y0, 0);
-        this._createChair('chair_mess_s1', 8.6, 9.75, y0, Math.PI);
-        this._createChair('chair_mess_s2', 10.4, 9.75, y0, Math.PI);
-        this._createKitchenCounter('kitchen_main', 11.2, 11.2, y0);
-
-        // 9. 倉庫
-        this._createStorageRack('storage_rack_1', '極地装備・食糧ラック A', -25.8, -1.6, y0);
-        this._createStorageRack('storage_rack_2', '観測機材・予備部品ラック B', -25.8, 1.8, y0);
-
-        // 10. 整備格納庫
-        this._createLabBench({
-          id: 'hangar_bench',
-          title: 'SNOWCAT DIAGNOSTIC TERMINAL',
-          x: 21.5, z: 10.6, w: 3.4, d: 1.2, y0,
-          mode: 'hangar',
-          defaultTab: 'station'
-        });
-      }
-
-      _createDeskWithMonitors({ id, title, x, z, w, d, y0, defaultTab, screenTitle, screenLines }) {
+      buildAtInitialSpawn() {
+        const sp = uvToWorld(WORLD_MAP_DATA.initialSpawn.u, WORLD_MAP_DATA.initialSpawn.v);
+        const bx = sp.x + 4.5;
+        const bz = sp.z + 4.5;
         const g = new THREE.Group();
-        g.position.set(x, y0, z);
+        g.position.set(bx, 0.1, bz);
 
-        const topH = 0.76;
-        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), this.woodMat);
-        top.position.y = topH;
-        top.castShadow = true;
-        top.receiveShadow = true;
-        g.add(top);
+        // 初期キャンプの観測シェルター（南側を開放して入りやすく配置）
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(8, 0.15, 8), this.floorMat);
+        floor.position.y = 0.075;
+        g.add(floor);
 
-        const legGeo = new THREE.BoxGeometry(0.06, topH - 0.03, 0.06);
-        for (const sx of [-1, 1]) {
-          for (const sz of [-1, 1]) {
-            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
-            leg.position.set(sx * (w * 0.45), (topH - 0.03) * 0.5, sz * (d * 0.42));
-            leg.castShadow = true;
-            g.add(leg);
-          }
-        }
+        const northWall = new THREE.Mesh(new THREE.BoxGeometry(8, 2.8, 0.25), this.wallMat);
+        northWall.position.set(0, 1.475, -3.88);
+        g.add(northWall);
 
-        const screenTex = TextureFactory.createMonitorScreenTexture(screenTitle, screenLines);
-        const screenMat = new THREE.MeshStandardMaterial({
-          map: screenTex,
-          emissiveMap: screenTex,
-          emissive: 0xffffff,
-          emissiveIntensity: 0.7,
-          roughness: 0.2
-        });
+        const westWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.8, 8), this.wallMat);
+        westWall.position.set(-3.88, 1.475, 0);
+        g.add(westWall);
 
-        for (let i = 0; i < 2; i++) {
-          const mx = (i - 0.5) * 0.68;
-          const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), this.darkMetalMat);
-          stand.position.set(mx, topH + 0.11, -d * 0.22);
-          g.add(stand);
+        const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.8, 8), this.wallMat);
+        eastWall.position.set(3.88, 1.475, 0);
+        g.add(eastWall);
 
-          const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.36, 0.04), this.darkMetalMat);
-          bezel.position.set(mx, topH + 0.33, -d * 0.22);
-          g.add(bezel);
-
-          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.3), screenMat);
-          screen.position.set(mx, topH + 0.33, -d * 0.22 + 0.022);
-          g.add(screen);
-        }
-
-        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.15), this.darkMetalMat);
-        kb.position.set(-0.2, topH + 0.04, 0.14);
-        g.add(kb);
-
-        const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.11), this.steelMat);
-        mouse.position.set(0.14, topH + 0.04, 0.14);
-        g.add(mouse);
-
-        const binder = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.32), this.hazardMat);
-        binder.position.set(0.75, topH + 0.045, 0.1);
-        binder.rotation.y = 0.2;
-        g.add(binder);
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: title,
-          prompt: '[E] PC端末を起動する（メール・電子投票・研究解析）',
-          meshes: [g],
-          action: () => {
-            this.app.workstationOS.open(defaultTab, `A.N.A.P.O.E. WORKSTATION OS // ${title}`);
-          }
-        });
-      }
-
-      _createLabBench({ id, title, x, z, w, d, y0, mode, defaultTab = 'ice' }) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const benchH = 0.86;
-        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), this.steelMat);
-        top.position.y = benchH;
-        top.castShadow = true;
-        top.receiveShadow = true;
-        g.add(top);
-
-        const sideGeo = new THREE.BoxGeometry(0.08, benchH - 0.03, d * 0.9);
-        for (const sx of [-1, 1]) {
-          const frame = new THREE.Mesh(sideGeo, this.darkMetalMat);
-          frame.position.set(sx * (w * 0.45), (benchH - 0.03) * 0.5, 0);
-          frame.castShadow = true;
-          g.add(frame);
-        }
-        const shelf = new THREE.Mesh(new THREE.BoxGeometry(w * 0.88, 0.04, d * 0.75), this.darkMetalMat);
-        shelf.position.y = 0.24;
-        g.add(shelf);
+        // PCデスク
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.9), this.woodMat);
+        desk.position.set(0, 0.85, -2.5);
+        g.add(desk);
 
         const screenTex = TextureFactory.createMonitorScreenTexture(
-          mode === 'meteo' ? 'ACOUSTIC & RADAR' : mode === 'lab' ? 'ICE CORE LAB OS' : 'STATION TELEMETRY',
-          mode === 'meteo'
-            ? ['HYDROPHONE CH1-3: ONLINE', 'CALVING WAVE: 118.4 dB', 'WIND: 14.2 m/s | TEMP: -38.6 C', 'PRESS [E] TO ANALYZE']
-            : mode === 'lab'
-              ? ['SAMPLE: CORE-N04-118m', 'CO2: 242 ppm | d18O: -43.8', 'LASER SPECTROMETER: READY', 'PRESS [E] TO OPEN LAB OS']
-              : ['SNOWCAT-01: BATTERY 98%', 'STATION HEAT: +21.4 C', 'ALL SYSTEMS NOMINAL', 'PRESS [E] TO OPEN OS']
+          'A.N.A.P.O.E. PC OS',
+          ['MAIL / BALLOT / ICE / AUDIO', 'MAP: IMG_1974 (CAMPS A-U)', 'PRESS [E] TO OPEN PC']
         );
         const screenMat = new THREE.MeshStandardMaterial({
           map: screenTex,
           emissiveMap: screenTex,
           emissive: 0xffffff,
-          emissiveIntensity: 0.7
+          emissiveIntensity: 0.75
         });
-
-        const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.36, 0.05), this.darkMetalMat);
-        monitor.position.set(-w * 0.25, benchH + 0.26, -d * 0.24);
+        const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.05), this.darkMetalMat);
+        monitor.position.set(0, 1.15, -2.7);
         g.add(monitor);
-        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.3), screenMat);
-        screen.position.set(-w * 0.25, benchH + 0.26, -d * 0.24 + 0.028);
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.42), screenMat);
+        screen.position.set(0, 1.15, -2.67);
         g.add(screen);
 
-        const analyzer = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.38), this.wallMat);
-        analyzer.position.set(w * 0.16, benchH + 0.18, -0.05);
-        analyzer.castShadow = true;
-        g.add(analyzer);
-
-        const scopeBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.28, 12), this.darkMetalMat);
-        scopeBase.position.set(w * 0.36, benchH + 0.17, 0.08);
-        g.add(scopeBase);
-
-        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.14), this.darkMetalMat);
-        kb.position.set(-w * 0.25, benchH + 0.04, 0.16);
-        g.add(kb);
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: title,
-          prompt:
-            mode === 'meteo'
-              ? '[E] 音響観測・気象解析PCを起動する'
-              : mode === 'lab'
-                ? '[E] 氷床コア専門研究PCを起動する'
-                : '[E] 基地・整備ステータスPCを起動する',
-          meshes: [g],
-          action: () => {
-            this.app.workstationOS.open(defaultTab, `A.N.A.P.O.E. WORKSTATION OS // ${title}`);
-          }
-        });
-      }
-
-      _createChair(id, x, z, y0, rotY = 0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-        g.rotation.y = rotY;
-
-        const seatH = 0.45;
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.055, 0.46), this.fabricMat);
-        seat.position.y = seatH;
-        seat.castShadow = true;
-        g.add(seat);
-
-        const legGeo = new THREE.CylinderGeometry(0.022, 0.022, seatH, 8);
-        for (const sx of [-1, 1]) {
-          for (const sz of [-1, 1]) {
-            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
-            leg.position.set(sx * 0.19, seatH * 0.5, sz * 0.19);
-            g.add(leg);
-          }
-        }
-
-        const backPostGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.44, 8);
-        for (const sx of [-1, 1]) {
-          const post = new THREE.Mesh(backPostGeo, this.darkMetalMat);
-          post.position.set(sx * 0.18, seatH + 0.22, -0.2);
-          g.add(post);
-        }
-
-        const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.045), this.fabricMat);
-        backrest.position.set(0, seatH + 0.34, -0.21);
-        backrest.castShadow = true;
-        g.add(backrest);
-
         this.scene.add(g);
 
         this.propSystem.register({
-          id,
-          label: '椅子',
-          prompt: () => (this.app.player.seatedState ? '[E] 椅子から立ち上がる' : '[E] 椅子に座る'),
-          meshes: [g],
+          id: 'spawn_pc_station',
+          label: '初期基地ワークステーションPC',
+          prompt: '[E] PCを起動する（メール・投票・氷床研究・音響・マップ）',
+          meshes: [desk, monitor, screen],
           action: () => {
-            if (this.app.player.seatedState) {
-              this.app.player.standUp();
-              this.app.showToast('立ち上がりました');
-            } else {
-              const seatEyePos = new THREE.Vector3(x, y0 + 1.18, z);
-              this.app.player.sitOrLie(seatEyePos, rotY + Math.PI, '椅子');
-              this.app.showToast('椅子に座りました（移動または [E] で立ち上がります）');
-            }
+            this.app.workstationOS.open('mail', 'A.N.A.P.O.E. WORKSTATION OS // INITIAL CAMP');
           }
         });
-      }
 
-      _createDiningTable(id, x, z, w, d, y0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const topH = 0.74;
-        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), this.woodMat);
-        top.position.y = topH;
-        top.castShadow = true;
-        top.receiveShadow = true;
-        g.add(top);
-
-        const legGeo = new THREE.BoxGeometry(0.07, topH - 0.03, 0.07);
-        for (const sx of [-1, 1]) {
-          for (const sz of [-1, 1]) {
-            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
-            leg.position.set(sx * (w * 0.43), (topH - 0.03) * 0.5, sz * (d * 0.4));
-            g.add(leg);
-          }
-        }
-
-        const mugMat = new THREE.MeshStandardMaterial({ color: 0xe6edf5, roughness: 0.3 });
-        for (const [mx, mz] of [[-0.6, -0.2], [0.5, 0.22]]) {
-          const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.1, 12), mugMat);
-          mug.position.set(mx, topH + 0.08, mz);
-          g.add(mug);
-        }
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: 'ダイニングテーブル',
-          prompt: '[E] テーブルで温かいコーヒーを飲む',
-          meshes: [g],
-          action: () => {
-            this.app.recoverStamina(15);
-            this.app.showToast('温かいコーヒーを飲み、体が温まりました (+15%)');
-          }
-        });
-      }
-
-      _createKitchenCounter(id, x, z, y0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const w = 2.6;
-        const d = 0.76;
-        const h = 0.88;
-
-        const cabinet = new THREE.Mesh(new THREE.BoxGeometry(w, h - 0.05, d), this.steelMat);
-        cabinet.position.y = (h - 0.05) * 0.5;
-        cabinet.castShadow = true;
-        g.add(cabinet);
-
-        const counterTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.05, d + 0.04), this.darkMetalMat);
-        counterTop.position.y = h - 0.025;
-        g.add(counterTop);
-
-        const sink = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.02, 0.44), this.wallMat);
-        sink.position.set(-0.6, h + 0.005, 0);
-        g.add(sink);
-
-        const faucetStem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.26, 8), this.steelMat);
-        faucetStem.position.set(-0.6, h + 0.13, 0.24);
-        g.add(faucetStem);
-
-        const faucetSpout = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.16), this.steelMat);
-        faucetSpout.position.set(-0.6, h + 0.25, 0.16);
-        g.add(faucetSpout);
-
-        const burnerMat = new THREE.MeshStandardMaterial({ color: 0x181c20, roughness: 0.3 });
-        for (const bx of [0.32, 0.82]) {
-          const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 16), burnerMat);
-          burner.position.set(bx, h + 0.01, 0);
-          g.add(burner);
-        }
-
-        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.14, 16), this.steelMat);
-        pot.position.set(0.82, h + 0.09, 0);
-        pot.castShadow = true;
-        g.add(pot);
-
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.65), this.steelMat);
-        hood.position.set(0.55, h + 1.18, 0.05);
-        g.add(hood);
-
-        const duct = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.85, 0.32), this.darkMetalMat);
-        duct.position.set(0.55, h + 1.65, 0.12);
-        g.add(duct);
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: 'キッチン設備',
-          prompt: '[E] キッチンで温かい配給食を調理する',
-          meshes: [g],
-          action: () => {
-            this.app.recoverStamina(35);
-            this.app.showToast('温かいシチューを調理して食事しました (体調 +35%)');
-          }
-        });
-      }
-
-      _createBed(id, label, x, z, y0, rotY = Math.PI) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-        g.rotation.y = rotY;
-
-        const w = 1.18;
-        const l = 2.08;
-
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.24, l), this.woodMat);
-        frame.position.y = 0.12;
-        frame.castShadow = true;
-        g.add(frame);
-
-        const headboard = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, 0.08), this.woodMat);
-        headboard.position.set(0, 0.425, -l * 0.48);
-        headboard.castShadow = true;
-        g.add(headboard);
-
-        const mattress = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, 0.18, l - 0.12), this.fabricMat);
-        mattress.position.set(0, 0.33, 0.02);
-        mattress.castShadow = true;
-        g.add(mattress);
-
-        const blanket = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, 0.06, l * 0.62), this.blanketMat);
-        blanket.position.set(0, 0.43, l * 0.16);
-        blanket.castShadow = true;
-        g.add(blanket);
-
-        const pillowMat = new THREE.MeshStandardMaterial({ color: 0xeff4f9, roughness: 0.8 });
-        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.11, 0.34), pillowMat);
-        pillow.position.set(0, 0.46, -l * 0.31);
-        g.add(pillow);
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - l * 0.5, maxZ: z + l * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label,
-          prompt: '[E] ベッドで仮眠・休息する（2時間経過・体調全快）',
-          meshes: [g],
-          action: () => {
-            this.app.timeSystem.advanceHours(2);
-            this.app.recoverStamina(100);
-            this.app.showToast('ベッドで2時間休息し、体調が100%に回復しました');
-          }
-        });
-      }
-
-      _createServerRack(id, title, x, z, y0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const w = 0.95;
-        const h = 1.98;
-        const d = 0.78;
-
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.darkMetalMat);
-        body.position.y = h * 0.5;
-        body.castShadow = true;
-        g.add(body);
-
-        const ledGreen = new THREE.MeshStandardMaterial({ color: 0x4be09b, emissive: 0x29b875, emissiveIntensity: 1.0 });
-        const ledAmber = new THREE.MeshStandardMaterial({ color: 0xf5b041, emissive: 0xd68910, emissiveIntensity: 1.0 });
-
-        for (let i = 0; i < 5; i++) {
-          const bayY = 0.35 + i * 0.32;
-          const bay = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.2, 0.03), this.steelMat);
-          bay.position.set(0, bayY, d * 0.5 + 0.01);
-          g.add(bay);
-
-          const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.02), ledGreen);
-          led1.position.set(w * 0.32, bayY + 0.04, d * 0.5 + 0.03);
-          g.add(led1);
-
-          const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.02), i % 2 === 0 ? ledGreen : ledAmber);
-          led2.position.set(w * 0.24, bayY + 0.04, d * 0.5 + 0.03);
-          g.add(led2);
-        }
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: title,
-          prompt: '[E] 衛星通信端末を開く（本国メール・電子投票）',
-          meshes: [g],
-          action: () => {
-            this.app.workstationOS.open('mail', `SATCOM TERMINAL // ${title}`);
-          }
-        });
-      }
-
-      _createGeneratorUnit(id, title, x, z, y0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const w = 1.95;
-        const h = 1.48;
-        const d = 1.18;
-
-        const skid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.14, d + 0.12), this.darkMetalMat);
-        skid.position.y = 0.07;
-        g.add(skid);
-
-        const housing = new THREE.Mesh(new THREE.BoxGeometry(w, h - 0.14, d), this.steelMat);
-        housing.position.y = 0.14 + (h - 0.14) * 0.5;
-        housing.castShadow = true;
-        g.add(housing);
-
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.12, d + 0.02), this.hazardMat);
-        stripe.position.y = 0.34;
-        g.add(stripe);
-
-        for (let i = -2; i <= 2; i++) {
-          const louver = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.55, d * 0.65), this.darkMetalMat);
-          louver.position.set(-w * 0.5 - 0.01, 0.85, i * 0.14);
-          g.add(louver);
-        }
-
-        const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.72, 12), this.darkMetalMat);
-        exhaust.position.set(-w * 0.25, h + 0.28, -d * 0.2);
-        exhaust.castShadow = true;
-        g.add(exhaust);
-
-        const screenTex = TextureFactory.createMonitorScreenTexture('GENERATOR', ['OUTPUT: 48.5 kW', 'FREQ: 60.0 Hz', 'COOLANT: 78 C', 'FUEL: 88%']);
-        const ctrlMat = new THREE.MeshStandardMaterial({ map: screenTex, emissiveMap: screenTex, emissive: 0xffffff, emissiveIntensity: 0.7 });
-        const ctrlPanel = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.06), ctrlMat);
-        ctrlPanel.position.set(w * 0.28, h * 0.64, -d * 0.5 - 0.02);
-        ctrlPanel.rotation.y = Math.PI;
-        g.add(ctrlPanel);
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: title,
-          prompt: `[E] 発電機を点検・操作する (${title})`,
-          meshes: [g],
-          action: () => {
-            this.app.toggleGeneratorState();
-          }
-        });
-      }
-
-      _createWaterTank(id, title, x, z, y0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const tankMat = new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.35, metalness: 0.6 });
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 1.85, 24), tankMat);
-        cyl.position.y = 1.12;
-        cyl.castShadow = true;
-        g.add(cyl);
-
-        const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.82, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), tankMat);
-        domeTop.position.y = 2.045;
-        g.add(domeTop);
-
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 10), this.steelMat);
-        pipe.position.set(0.88, 1.0, 0);
-        g.add(pipe);
-
-        const valveMat = new THREE.MeshStandardMaterial({ color: 0xc93b2b, roughness: 0.4 });
-        const valve = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 8, 16), valveMat);
-        valve.position.set(0.94, 1.25, 0);
-        valve.rotation.y = Math.PI * 0.5;
-        g.add(valve);
-
-        const legGeo = new THREE.BoxGeometry(0.08, 0.2, 0.08);
-        for (const sx of [-1, 1]) {
-          for (const sz of [-1, 1]) {
-            const leg = new THREE.Mesh(legGeo, this.darkMetalMat);
-            leg.position.set(sx * 0.55, 0.1, sz * 0.55);
-            g.add(leg);
-          }
-        }
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - 0.9, maxX: x + 0.95, minZ: z - 0.85, maxZ: z + 0.85 });
-
-        this.propSystem.register({
-          id,
-          label: title,
-          prompt: '[E] 加圧貯水ボイラーの圧力・バルブを点検する',
-          meshes: [g],
-          action: () => {
-            this.app.openDeviceModal(
-              '加圧貯水・融雪ボイラー (MECHANICAL)',
-              `貯水量: 2,450 L (満水率 89%)\n温水循環温度: 64.0℃\nタンク内圧: 0.28 MPa (適正値)\n融雪ヒーター回路: 正常稼働中`,
-              '圧力バルブを調整する',
-              () => this.app.showToast('ボイラー循環圧力を適正値に調整しました')
-            );
-          }
-        });
-      }
-
-      _createStorageRack(id, title, x, z, y0) {
-        const g = new THREE.Group();
-        g.position.set(x, y0, z);
-
-        const w = 0.98;
-        const d = 2.25;
-        const h = 1.9;
-
-        const postGeo = new THREE.BoxGeometry(0.06, h, 0.06);
-        for (const sx of [-1, 1]) {
-          for (const sz of [-1, 1]) {
-            const post = new THREE.Mesh(postGeo, this.darkMetalMat);
-            post.position.set(sx * (w * 0.45), h * 0.5, sz * (d * 0.45));
-            post.castShadow = true;
-            g.add(post);
-          }
-        }
-
-        const crateMat = new THREE.MeshStandardMaterial({ color: 0x5d7a94, roughness: 0.55, metalness: 0.25 });
-        for (const sy of [0.42, 1.04, 1.66]) {
-          const shelf = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), this.steelMat);
-          shelf.position.y = sy;
-          shelf.castShadow = true;
-          g.add(shelf);
-
-          for (const cz of [-0.55, 0.52]) {
-            const crate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.72), crateMat);
-            crate.position.set(0, sy + 0.2, cz);
-            crate.castShadow = true;
-            g.add(crate);
-
-            const tag = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.24), this.hazardMat);
-            tag.position.set(0.315, sy + 0.22, cz);
-            g.add(tag);
-          }
-        }
-
-        this.scene.add(g);
-        this.colliders.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5 });
-
-        this.propSystem.register({
-          id,
-          label: title,
-          prompt: `[E] ${title} を点検する`,
-          meshes: [g],
-          action: () => {
-            this.app.openDeviceModal(
-              `備蓄物資ラック (${title})`,
-              `・極地用携帯食糧 (MRE): 48ケース\n・予備除雪スコップ / 防寒装備: 6セット\n・観測センサー交換用バッテリー: 18本\n在庫ステータス: すべて封印・保管良好`,
-              '在庫リストを確認',
-              () => this.app.showToast(`${title} の在庫点検を完了しました`)
-            );
-          }
-        });
-      }
-
-      _buildWallEmblemPlaques() {
-        const plaqueMat = new THREE.MeshStandardMaterial({ map: this.flagTexture, roughness: 0.5, metalness: 0.1 });
-        const adminPlaque = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.06), plaqueMat);
-        adminPlaque.position.set(-18, 2.1, -11.84);
-        this.group.add(adminPlaque);
-
-        const hallPlaque = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.06), plaqueMat);
-        hallPlaque.position.set(0, 2.35, -3.84);
-        this.group.add(hallPlaque);
-      }
-
-      _buildOutdoorObservationDeck(cx, cz) {
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.24, 7), this.accentWallMat);
-        deck.position.set(cx, 0.12, cz);
-        deck.receiveShadow = true;
-        this.group.add(deck);
-
-        const mastGroup = new THREE.Group();
-        mastGroup.position.set(cx + 2.2, 0.24, cz - 2.2);
-
-        const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.1, 0.7), this.darkMetalMat);
-        basePlate.position.y = 0.05;
-        mastGroup.add(basePlate);
-
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.8, 12), this.steelMat);
-        mast.position.y = 2.5;
-        mast.castShadow = true;
-        mastGroup.add(mast);
-
-        const crossArm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.08), this.steelMat);
-        crossArm.position.y = 4.3;
-        mastGroup.add(crossArm);
-
-        const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.3), this.wallMat);
-        sensorBox.position.set(0, 2.4, 0.18);
-        mastGroup.add(sensorBox);
-
-        this.group.add(mastGroup);
-
-        this.colliders.push({
-          minX: cx + 1.85,
-          maxX: cx + 2.55,
-          minZ: cz - 2.55,
-          maxZ: cz - 1.85
-        });
-
-        this.propSystem.register({
-          id: 'outdoor_weather_mast',
-          label: '屋外気象観測マスト',
-          prompt: '[E] 屋外気象・音響観測テレメトリを開く',
-          meshes: [mastGroup],
-          action: () => {
-            this.app.workstationOS.open('acoustic', 'OUTDOOR SENSOR TELEMETRY // AWS-N04');
-          }
-        });
-      }
-
-      _addInteriorLights() {
-        const lightPositions = [
-          [-18, 2.95, -8], [-9, 2.95, -8], [0, 2.95, -8], [9.5, 2.95, -8],
-          [-18, 3.05, 8], [-9, 3.05, 8], [0, 2.8, 8], [9.5, 2.8, 8],
-          [-24, 2.95, 0], [19, 3.85, 8]
-        ];
-        for (const [lx, ly, lz] of lightPositions) {
-          const light = new THREE.PointLight(0xf2f8ff, 16, 16, 1.5);
-          light.position.set(lx, ly, lz);
-          this.group.add(light);
-        }
+        return { colliders: this.colliders };
       }
     }
 
@@ -3407,19 +2132,12 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       constructor() {
         this.canvas = document.getElementById('scene-canvas');
         this.eventBus = new EventBus();
-
         this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 450);
+        this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 900);
 
-        this.renderer = new THREE.WebGLRenderer({
-          canvas: this.canvas,
-          antialias: true,
-          powerPreference: 'high-performance'
-        });
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        this.renderer.shadowMap.enabled = true;
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.12;
 
@@ -3430,15 +2148,8 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.helpPanelEl = document.getElementById('help-panel');
         this.toastContainerEl = document.getElementById('toast-container');
 
-        this.modalEl = document.getElementById('device-modal');
-        this.modalTitleEl = document.getElementById('device-modal-title');
-        this.modalBodyEl = document.getElementById('device-modal-body');
-        this.modalExecBtn = document.getElementById('btn-exec-modal-action');
-        this._modalCallback = null;
-
-        this.generatorActive = true;
-        this.stamina = 100;
         this.currentInteractable = null;
+        this.stamina = 100;
         this.lastClock = performance.now();
         this.elapsedSec = 0;
 
@@ -3448,7 +2159,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _initSystems() {
-        const flagTexture = TextureFactory.createAnapoeFlagTexture();
+        const flagTex = TextureFactory.createAnapoeFlagTexture();
         const snowBumpTex = TextureFactory.createSnowBumpTexture();
         const panelTex = TextureFactory.createPanelTexture();
         const floorTex = TextureFactory.createFloorGrateTexture();
@@ -3456,74 +2167,37 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.colliders = [];
         this.timeSystem = new TimeSystem(this.eventBus);
         this.workstationOS = new StationWorkstationOS(this);
-        this.environment = new EnvironmentSystem(this.scene, this.eventBus, flagTexture, snowBumpTex, this.colliders);
-        this.doorSystem = new DoorSystem(this.scene, this.eventBus);
+        this.environment = new EnvironmentSystem(this.scene, flagTex);
+        this.weatherSystem = new WeatherSystem(this.scene, this.eventBus);
+        this.worldMapBuilder = new WorldMapBuilder(this.scene, snowBumpTex);
+        this.worldMapBuilder.build();
+
         this.propSystem = new InteractivePropSystem(this.scene, this.eventBus);
-
-        const builder = new StationBuilder(
-          this.scene,
-          this.doorSystem,
-          this.propSystem,
-          flagTexture,
-          panelTex,
-          floorTex,
-          this
-        );
-        const stationData = builder.buildN04Station();
-        this.colliders.push(...stationData.colliders);
-        this.zones = stationData.zones;
-
-        this.shovelSystem = new SnowShovelSystem(this.scene, this.eventBus, this.colliders);
+        const stationBuilder = new StationBuilder(this.scene, this.propSystem, panelTex, floorTex, this);
+        stationBuilder.buildAtInitialSpawn();
 
         const collisionSystem = {
-          collidesCircle: (x, z, radius) => this._checkCircleCollision(x, z, radius),
-          getGroundHeight: (x, z) => this._getGroundHeight(x, z)
+          collidesCircle: () => false,
+          getGroundHeight: (x, z) => this.worldMapBuilder.getGroundHeight(x, z)
         };
-
-        this.footprintSystem = new FootprintSystem(
-          this.scene,
-          (x, z) => this._getGroundHeight(x, z),
-          (x, z) => this._isOutdoorSnow(x, z)
-        );
 
         this.inputManager = new InputManager(this.canvas, this.eventBus);
         this.player = new FirstPersonController(this.camera, this.inputManager, collisionSystem);
 
         this.eventBus.on('input:interact', () => {
           if (this.workstationOS.isOpen) return;
-          if (!this.modalEl.classList.contains('hidden')) {
-            this.closeDeviceModal();
-            return;
-          }
           if (this.currentInteractable && typeof this.currentInteractable.action === 'function') {
             this.currentInteractable.action();
           }
         });
 
-        this.eventBus.on('door:toggled', ({ label, isOpen }) => {
-          this.showToast(`${label}: ${isOpen ? '開放' : '閉鎖'}`);
-        });
-
-        this.eventBus.on('flag:hoistChanged', ({ isRaised }) => {
-          this.showToast(isRaised ? 'A.N.A.P.O.E. 旗を掲揚しました' : 'A.N.A.P.O.E. 旗を下ろしました');
-        });
-
-        this.eventBus.on('shovel:used', ({ label, progress, cleared }) => {
-          if (cleared) {
-            this.showToast(`${label} の除雪が完了しました`);
-          } else {
-            this.showToast(`${label} を除雪中 (${Math.round(progress * 100)}%)`);
-          }
+        this.eventBus.on('weather:changed', ({ label }) => {
+          this.showToast(`天候を変更しました: ${label}`);
         });
 
         this.eventBus.on('ui:escape', () => {
-          if (this.workstationOS.isOpen) {
-            this.workstationOS.close();
-          } else if (!this.modalEl.classList.contains('hidden')) {
-            this.closeDeviceModal();
-          } else if (document.pointerLockElement) {
-            document.exitPointerLock();
-          }
+          if (this.workstationOS.isOpen) this.workstationOS.close();
+          else if (document.pointerLockElement) document.exitPointerLock();
         });
 
         this.eventBus.on('time:tick', (snap) => {
@@ -3533,182 +2207,100 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
 
       _bindUI() {
         const helpBtn = document.getElementById('btn-toggle-help');
-        if (helpBtn && this.helpPanelEl) {
-          helpBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.helpPanelEl.classList.toggle('hidden');
-          });
-        }
+        if (helpBtn) helpBtn.addEventListener('click', () => this.helpPanelEl.classList.toggle('hidden'));
 
-        const closeButtons = [
-          document.getElementById('btn-close-modal'),
-          document.getElementById('btn-close-modal-footer')
-        ];
-        for (const btn of closeButtons) {
-          if (btn) {
-            btn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              this.closeDeviceModal();
-            });
-          }
-        }
-
-        if (this.modalExecBtn) {
-          this.modalExecBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (typeof this._modalCallback === 'function') {
-              this._modalCallback();
-            }
-            this.closeDeviceModal();
-          });
-        }
+        const weatherBtn = document.getElementById('btn-cycle-weather');
+        if (weatherBtn) weatherBtn.addEventListener('click', () => this.weatherSystem.cycleWeather());
 
         window.addEventListener('resize', () => {
           this.camera.aspect = window.innerWidth / window.innerHeight;
           this.camera.updateProjectionMatrix();
           this.renderer.setSize(window.innerWidth, window.innerHeight);
-          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         });
       }
 
-      openDeviceModal(title, bodyText, actionLabel, onAction) {
-        if (document.pointerLockElement) {
-          try {
-            document.exitPointerLock();
-          } catch (_) {}
-        }
-        this.modalTitleEl.textContent = title;
-        this.modalBodyEl.textContent = bodyText;
-        this.modalExecBtn.textContent = actionLabel || '実行';
-        this._modalCallback = onAction || null;
-        this.modalEl.classList.remove('hidden');
+      teleportTo(x, z, label) {
+        const gy = this.worldMapBuilder.getGroundHeight(x, z);
+        this.player.position.set(x, gy + this.player.eyeHeight, z);
+        this.player._syncCamera();
+        this.showToast(`${label} へ移動しました`);
       }
 
-      closeDeviceModal() {
-        this.modalEl.classList.add('hidden');
-        this._modalCallback = null;
+      showToast(msg) {
+        if (!this.toastContainerEl) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        this.toastContainerEl.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
       }
 
-      toggleGeneratorState() {
-        this.generatorActive = !this.generatorActive;
-        this.showToast(
-          this.generatorActive
-            ? 'ディーゼル発電機を起動しました（基地主電源オン）'
-            : 'ディーゼル発電機を待機モードに切り替えました'
-        );
-      }
-
-      recoverStamina(amount) {
-        this.stamina = Math.min(100, Math.round(this.stamina + amount));
-      }
-
-      _checkCircleCollision(x, z, radius) {
-        for (const box of this.colliders) {
-          const closestX = Math.max(box.minX, Math.min(x, box.maxX));
-          const closestZ = Math.max(box.minZ, Math.min(z, box.maxZ));
-          const dx = x - closestX;
-          const dz = z - closestZ;
-          if (dx * dx + dz * dz < radius * radius) return true;
-        }
-        return false;
-      }
-
-      _isOutdoorSnow(x, z) {
-        const onBaseDeck = Math.abs(x) <= 28 && Math.abs(z) <= 18;
-        const onObsDeck = x >= 14.5 && x <= 21.5 && z >= -19.5 && z <= -12.5;
-        return !onBaseDeck && !onObsDeck;
-      }
-
-      _getGroundHeight(x, z) {
-        if (Math.abs(x) <= 28 && Math.abs(z) <= 18) return 0.16;
-        if (x >= 14.5 && x <= 21.5 && z >= -19.5 && z <= -12.5) return 0.24;
-        return -0.02;
-      }
-
-      _updateLocationIndicator() {
+      _updateLocation() {
         const px = this.player.position.x;
         const pz = this.player.position.z;
 
-        for (const zone of this.zones) {
-          if (px >= zone.minX && px <= zone.maxX && pz >= zone.minZ && pz <= zone.maxZ) {
-            this.locationEl.textContent = `現在地: ${zone.name}`;
-            return;
+        // 最寄りのキャンプ地点 A〜U を判定
+        let nearest = null;
+        let minDist = 14;
+        for (const c of WORLD_MAP_DATA.camps) {
+          const p = uvToWorld(c.u, c.v);
+          const d = Math.hypot(px - p.x, pz - p.z);
+          if (d < minDist) {
+            minDist = d;
+            nearest = c;
           }
         }
 
-        if (px >= 14.5 && px <= 21.5 && pz >= -19.5 && pz <= -12.5) {
-          this.locationEl.textContent = '現在地: 屋外観測所デッキ (Outdoor Deck)';
-          return;
+        if (nearest) {
+          this.locationEl.textContent = `現在地: キャンプ ${nearest.code} (${nearest.region})`;
+        } else if (this.worldMapBuilder.isOnLand(px, pz)) {
+          this.locationEl.textContent = `現在地: 陸地 (${Math.round(px)}, ${Math.round(pz)})`;
+        } else {
+          this.locationEl.textContent = `現在地: 極地海域 (${Math.round(px)}, ${Math.round(pz)})`;
         }
 
-        if (Math.abs(px) <= 28 && Math.abs(pz) <= 18) {
-          this.locationEl.textContent = '現在地: N-04 基地構内デッキ';
-          return;
-        }
-
-        this.locationEl.textContent = '現在地: 屋外 (Nordis Continent)';
+        this.envStatusEl.textContent = `天候: ${this.weatherSystem.getWeatherLabel()} | 体調: ${this.stamina}%`;
       }
 
-      _updateInteractionPrompt() {
-        if (this.workstationOS.isOpen || !this.modalEl.classList.contains('hidden')) {
+      _updatePrompt() {
+        if (this.workstationOS.isOpen) {
           this.promptEl.classList.add('hidden');
           return;
         }
-
         const { origin, dir } = this.player.getForwardRay();
-        const doorTarget = this.doorSystem.findInteractable(origin, dir, 3.0);
-        const propTarget = this.propSystem.findInteractable(origin, dir, 3.2);
-        const flagTarget = this.environment.findInteractable(origin, dir, 3.8);
-        const shovelTarget = this.shovelSystem.findInteractable(origin, dir, 3.6);
-        const target = doorTarget || propTarget || flagTarget || shovelTarget;
-        this.currentInteractable = target;
-
-        if (target) {
-          this.promptEl.textContent = target.prompt;
+        const propTarget = this.propSystem.findInteractable(origin, dir, 4.5);
+        this.currentInteractable = propTarget;
+        if (propTarget) {
+          this.promptEl.textContent = propTarget.prompt;
           this.promptEl.classList.remove('hidden');
         } else {
           this.promptEl.classList.add('hidden');
         }
       }
 
-      _updateEnvStatus() {
-        if (!this.envStatusEl) return;
-        const flagLabel = this.environment.isFlagRaised ? '掲揚中' : '降下中';
-        const genLabel = this.generatorActive ? '稼働中' : '待機';
-        this.envStatusEl.textContent = `旗: ${flagLabel} | 発電: ${genLabel} | 体調: ${this.stamina}%`;
-      }
-
-      showToast(message) {
-        if (!this.toastContainerEl) return;
-        const el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = message;
-        this.toastContainerEl.appendChild(el);
-        setTimeout(() => el.remove(), 2600);
-      }
-
       _animate() {
         requestAnimationFrame(() => this._animate());
-
         const now = performance.now();
         const dt = Math.min((now - this.lastClock) / 1000, 0.05);
         this.lastClock = now;
         this.elapsedSec += dt;
 
-        const isUiBlocking = this.workstationOS.isOpen || !this.modalEl.classList.contains('hidden');
-
         this.timeSystem.update(dt);
         const snap = this.timeSystem.getSnapshot();
-        this.environment.updateByTime(snap.normalizedDay, this.elapsedSec, dt);
+        this.environment.updateByTime(snap.normalizedDay);
+        this.player.update(dt, this.workstationOS.isOpen);
 
-        this.player.update(dt, isUiBlocking);
-        this.doorSystem.update(dt);
-        this.footprintSystem.update(dt, this.player, this.shovelSystem.piles);
+        this.weatherSystem.update(
+          dt,
+          this.player.position,
+          this.elapsedSec,
+          this.environment.fog,
+          this.environment.sunLight,
+          this.environment.hemiLight
+        );
 
-        this._updateLocationIndicator();
-        this._updateInteractionPrompt();
-        this._updateEnvStatus();
-
+        this._updateLocation();
+        this._updatePrompt();
         this.renderer.render(this.scene, this.camera);
       }
     }
