@@ -68,7 +68,7 @@
     #hud-top-left {
       top: calc(12px + var(--safe-top));
       left: calc(12px + var(--safe-left));
-      max-width: min(420px, calc(100vw - 170px));
+      max-width: min(420px, calc(100vw - 210px));
     }
 
     .org-tag {
@@ -111,22 +111,45 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 8px;
+      gap: 6px;
+      padding: 8px 10px;
     }
 
     .phase-badge {
-      font-size: 11px;
+      font-size: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color: var(--accent);
+    }
+
+    #minimap-box {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(90, 184, 235, 0.5);
+      background: #06111c;
+      cursor: pointer;
+    }
+
+    #minimap-canvas {
+      width: 156px;
+      height: 156px;
+      display: block;
+    }
+
+    .hud-btn-row {
+      display: flex;
+      gap: 6px;
     }
 
     .hud-btn {
       background: rgba(90, 184, 235, 0.18);
       border: 1px solid rgba(90, 184, 235, 0.45);
       color: var(--text-main);
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -176,8 +199,27 @@
       pointer-events: none;
     }
 
+    #vehicle-hud-banner {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      background: rgba(18, 28, 38, 0.94);
+      border: 1.5px solid #f59e0b;
+      color: #fef3c7;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
     #help-panel {
-      top: calc(74px + var(--safe-top));
+      top: calc(230px + var(--safe-top));
       right: calc(12px + var(--safe-right));
       width: min(370px, calc(100vw - 24px));
       z-index: 20;
@@ -441,7 +483,7 @@
 
     #toast-container {
       position: fixed;
-      bottom: calc(24px + var(--safe-bottom));
+      bottom: calc(64px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 50;
@@ -520,16 +562,16 @@
       bottom: calc(28px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       pointer-events: auto;
     }
 
     .touch-btn {
       min-width: 116px;
-      height: 52px;
-      padding: 0 16px;
+      height: 48px;
+      padding: 0 14px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-main);
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -565,25 +607,37 @@
       <div id="station-name" class="station-title">N-04 OBSERVATION STATION</div>
       <div id="sim-clock" class="clock-text">DAY 001 | 08:00:00</div>
       <div id="location-indicator" class="location-text">現在地: 初期拠点 N-04 基地</div>
-      <div id="env-status" class="env-subtext">天候: 降雪 (-34℃) | 旗: 掲揚中 | 発電: 稼働中</div>
+      <div id="env-status" class="env-subtext">天候: 降雪 (-38℃) | 旗: 掲揚中 | 発電: 稼働中</div>
     </header>
 
+    <!-- 常時表示ミニマップ＋拡大マップ＆ガイド -->
     <aside id="hud-top-right" class="hud-panel">
-      <div class="phase-badge">WORLD: 500,000,000 x 500,000,000 km</div>
-      <button id="btn-toggle-help" type="button" class="hud-btn">操作ガイド</button>
+      <div class="phase-badge">MAP: 500000000×500000000</div>
+      <div id="minimap-box" title="クリックまたは [M] で拡大マップを開く">
+        <canvas id="minimap-canvas" width="156" height="156"></canvas>
+      </div>
+      <div class="hud-btn-row">
+        <button id="btn-open-map-hud" type="button" class="hud-btn primary">拡大マップ [M]</button>
+        <button id="btn-toggle-help" type="button" class="hud-btn">ガイド</button>
+      </div>
     </aside>
 
     <div id="crosshair" aria-hidden="true"></div>
     <div id="interact-prompt" class="prompt-banner hidden"></div>
 
+    <!-- 雪上車 JARE 414 操縦中HUD -->
+    <div id="vehicle-hud-banner" class="hidden">
+      <span id="vehicle-hud-text">JARE 414 水陸両用雪上車 | 陸上モード | 0 km/h</span>
+      <button id="btn-exit-vehicle" type="button" class="hud-btn primary">降車する [F]</button>
+    </div>
+
     <section id="help-panel" class="hud-panel hidden">
       <h2>操作ガイド (PC / iPad)</h2>
       <ul>
-        <li><strong>PC移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
-        <li><strong>PC視点</strong>: 画面クリックでマウス視点ロック / Escで解除</li>
-        <li><strong>PC端末起動</strong>: デスクのPC・研究端末・通信ラックを見て [E] または INTERACT</li>
-        <li><strong>搭載アプリ</strong>: ワールドマップ(A〜U拠点) / 本国メール / 在外投票 / 氷床研究 / 音響解析</li>
-        <li><strong>天候・吹雪</strong>: 降雪と猛吹雪が周期変化（PCの気象画面から手動切替も可）</li>
+        <li><strong>移動</strong>: W A S D / <strong>ダッシュ</strong>: Shift</li>
+        <li><strong>水陸両用雪上車 JARE 414</strong>: 基地南側に駐車中。後部ドアから車内に入り<strong>ベッド・車載PC・運転席</strong>を使えます。運転席で [E] 乗車 / [F] 降車（海の上も水上航行可能）</li>
+        <li><strong>迷子防止マップ</strong>: 右上ミニマップ常時表示 / [M] キーで拡大マップ</li>
+        <li><strong>PC端末起動</strong>: 基地PC・車載PCを見て [E]（マップ・メール・投票・氷床研究・音響観測）</li>
       </ul>
     </section>
 
@@ -648,20 +702,11 @@
     /**
      * ============================================================================
      * 手描きワールドマップ（IMG_1974.png）精密地理データ & 100倍超巨大スケール定義
-     * ・全体枠: 500000000 x 500000000
-     * ・主大陸面積: 9,850,000 km²（100倍実寸スケール比率で3D構築）
-     * ・南西大島面積: 570,000 km²
-     * ・南方小島1面積: 25,000 km²
-     * ・南方小島2面積: 15,000 km²
-     * ・「初期」地点: 主大陸北西半島先端 (N-04観測基地 = 原点 0, 0)
-     * ・キャンプ地点: A 〜 U (全21拠点)
      * ============================================================================
      */
     const WORLD_GEOGRAPHY = {
       frameDimensionLabel: '500000000×500000000',
-      // 1マップ単位 = 2,800m (面積9,850,000km²・島570,000km²・25,000km²・15,000km²の100倍超巨大実寸比)
       unitMeters: 2800,
-      // 手描き画像(正規化座標 0..1)における「初期」地点を原点(0,0)にマッピング
       initialAnchorNorm: { u: 0.278, v: 0.262 },
 
       landmasses: [
@@ -669,9 +714,8 @@
           id: 'mainland_9850000',
           name: '主大陸 (9850000 km²)',
           areaKm2: 9850000,
-          // 画像の主大陸輪郭を忠実にトレースした正規化ポリゴン (u:左→右, v:上→下)
           outlineNorm: [
-            [0.278, 0.262], // 初期（北西半島先端）
+            [0.278, 0.262],
             [0.289, 0.282], [0.305, 0.305], [0.328, 0.322], [0.352, 0.324],
             [0.371, 0.312], [0.378, 0.285], [0.384, 0.252], [0.395, 0.228],
             [0.415, 0.214], [0.438, 0.212], [0.456, 0.222], [0.478, 0.228],
@@ -725,7 +769,6 @@
         }
       ],
 
-      // 「初期」および A 〜 U 全21キャンプ地点の精密座標
       camps: [
         { code: '初期', label: '初期拠点 (N-04観測基地)', u: 0.278, v: 0.262, region: '主大陸 (9850000 km²)' },
         { code: 'A', label: 'キャンプ地点 A', u: 0.346, v: 0.382, region: '主大陸 (9850000 km²)' },
@@ -787,14 +830,12 @@
       },
 
       getTerrainInfoAtWorld(x, z) {
-        // 初期N-04基地周辺半径 140m は確実に平坦な雪原（海ポチャ防止）
         if (Math.hypot(x, z) < 160) {
           return { isLand: true, height: -0.02, region: '初期拠点 N-04 周辺 (主大陸 9850000 km²)' };
         }
 
         const { u, v } = this.worldToNorm(x, z);
 
-        // 山みゃく標高判定
         let minRidgeDist = Infinity;
         const ridge = this.landmasses[0].mountainRangeNorm;
         for (let i = 0; i < ridge.length - 1; i++) {
@@ -963,6 +1004,23 @@
         }
         ctx.stroke();
 
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      static createVehicleDecalTexture(text, bgHex = '#e65c14') {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bgHex;
+        ctx.fillRect(0, 0, 256, 128);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 68px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 66);
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
@@ -1166,6 +1224,532 @@
 
     /**
      * ============================================================================
+     * 水陸両用・大型雪上車 JARE 414（実写画像 IMG_1975.jpg 準拠・車内ベッド＆PC＆運転席搭載）
+     * ============================================================================
+     */
+    class AmphibiousSnowcatJare414 {
+      constructor(scene, propSystem, appRef) {
+        this.scene = scene;
+        this.propSystem = propSystem;
+        this.app = appRef;
+
+        // 初期位置: 基地南側広場（すぐ目に入り乗り込める位置）
+        this.position = new THREE.Vector3(-5.8, 0.0, 23.0);
+        this.yaw = Math.PI * 0.35; // 南東向き
+        this.speed = 0;
+        this.isAmphibiousWater = false;
+        this.isDriven = false;
+        this.trackScroll = 0;
+
+        this.orangeMat = new THREE.MeshStandardMaterial({ color: 0xe65c14, roughness: 0.36, metalness: 0.22 });
+        this.darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, roughness: 0.55, metalness: 0.72 });
+        this.rubberMat = new THREE.MeshStandardMaterial({ color: 0x16191d, roughness: 0.85, metalness: 0.15 });
+        this.chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8e2ec, roughness: 0.22, metalness: 0.88 });
+        this.glassMat = new THREE.MeshStandardMaterial({
+          color: 0xaad4ee,
+          roughness: 0.1,
+          metalness: 0.15,
+          transparent: true,
+          opacity: 0.42
+        });
+        this.interiorWallMat = new THREE.MeshStandardMaterial({ color: 0xd4dee8, roughness: 0.65 });
+        this.woodMat = new THREE.MeshStandardMaterial({ color: 0x8c643e, roughness: 0.65 });
+        this.seatMat = new THREE.MeshStandardMaterial({ color: 0x2a3b4c, roughness: 0.8 });
+        this.bedBlanketMat = new THREE.MeshStandardMaterial({ color: 0x1f4e78, roughness: 0.88 });
+        this.beaconMat = new THREE.MeshStandardMaterial({
+          color: 0xffaa00,
+          emissive: 0xff8800,
+          emissiveIntensity: 1.4,
+          roughness: 0.2
+        });
+
+        this._buildMesh();
+      }
+
+      _buildMesh() {
+        this.root = new THREE.Group();
+        this.root.position.copy(this.position);
+        this.root.rotation.y = this.yaw;
+
+        // ローカル座標系: +Z = 前方 (ノーズ), -Z = 後方 (出入口ドア＆牽引ソリ)
+        // 車体全長 約6.8m, 全幅 約2.7m, 全高 約3.0m
+
+        // 1. 水密フロート下部シャーシ（水陸両用船底ハル）
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.55, 6.2), this.darkSteelMat);
+        hull.position.set(0, 0.78, 0.1);
+        hull.castShadow = true;
+        hull.receiveShadow = true;
+        this.root.add(hull);
+
+        // 2. 左右の無限軌道（クローラー履帯ユニット＋4連ボギー転輪＋スプロケット）
+        this.wheels = [];
+        const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.48, 16);
+        wheelGeo.rotateZ(Math.PI * 0.5);
+
+        for (const side of [-1, 1]) {
+          const trackX = side * 1.12;
+          const trackGroup = new THREE.Group();
+          trackGroup.position.set(trackX, 0.45, 0.1);
+
+          // 履帯フレームビーム
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 4.9), this.darkSteelMat);
+          beam.position.set(0, 0.08, 0);
+          trackGroup.add(beam);
+
+          // 4輪転輪（画像通り片側4つの大径ホイール＋メッキハブ）
+          for (const wz of [-1.45, -0.48, 0.48, 1.45]) {
+            const tire = new THREE.Mesh(wheelGeo, this.rubberMat);
+            tire.position.set(0, -0.05, wz);
+            tire.castShadow = true;
+            trackGroup.add(tire);
+
+            const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 12), this.chromeMat);
+            rim.rotation.z = Math.PI * 0.5;
+            rim.position.set(0, -0.05, wz);
+            trackGroup.add(rim);
+
+            this.wheels.push(tire);
+          }
+
+          // 前後誘導輪（斜めにせり上がるクローラー形状）
+          for (const [iz, iy] of [[-2.35, 0.16], [2.42, 0.18]]) {
+            const idler = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.48, 14), this.darkSteelMat);
+            idler.rotation.z = Math.PI * 0.5;
+            idler.position.set(0, iy, iz);
+            trackGroup.add(idler);
+            this.wheels.push(idler);
+          }
+
+          // 履帯ベルト（上・下・前斜め・後斜め）
+          const beltTop = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 4.8), this.rubberMat);
+          beltTop.position.set(0, 0.42, 0.03);
+          trackGroup.add(beltTop);
+
+          const beltBot = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 3.6), this.rubberMat);
+          beltBot.position.set(0, -0.41, 0);
+          trackGroup.add(beltBot);
+
+          const beltFront = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 1.15), this.rubberMat);
+          beltFront.position.set(0, -0.14, 2.15);
+          beltFront.rotation.x = -0.52;
+          trackGroup.add(beltFront);
+
+          const beltRear = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 1.05), this.rubberMat);
+          beltRear.position.set(0, -0.14, -2.08);
+          beltRear.rotation.x = 0.52;
+          trackGroup.add(beltRear);
+
+          this.root.add(trackGroup);
+        }
+
+        // 3. キャビン床板（室内歩行床 y=1.06）
+        const floorY = 1.06;
+        const cabinFloor = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.1, 5.4), this.darkSteelMat);
+        cabinFloor.position.set(0, floorY, -0.2);
+        cabinFloor.receiveShadow = true;
+        this.root.add(cabinFloor);
+
+        // 4. フロントエンジンノーズ＆バンパー（画像右側の傾斜ボンネット・丸型ヘッドライト・414表記）
+        const noseLower = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.72, 1.25), this.orangeMat);
+        noseLower.position.set(0, floorY + 0.36, 2.95);
+        noseLower.castShadow = true;
+        this.root.add(noseLower);
+
+        // 傾斜ボンネットフード
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.28, 1.22), this.orangeMat);
+        hood.position.set(0, floorY + 0.74, 2.88);
+        hood.rotation.x = 0.22;
+        hood.castShadow = true;
+        this.root.add(hood);
+
+        // 前面バンパー＆通気スロット
+        const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.22, 0.22), this.orangeMat);
+        bumper.position.set(0, floorY + 0.12, 3.62);
+        this.root.add(bumper);
+
+        // 丸型ヘッドライト2灯
+        const lightLensMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4d2, emissiveIntensity: 1.5 });
+        for (const lx of [-0.88, 0.88]) {
+          const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 14), this.darkSteelMat);
+          housing.rotation.x = Math.PI * 0.5;
+          housing.position.set(lx, floorY + 0.44, 3.58);
+          this.root.add(housing);
+
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 14), lightLensMat);
+          lens.rotation.x = Math.PI * 0.5;
+          lens.position.set(lx, floorY + 0.44, 3.59);
+          this.root.add(lens);
+        }
+
+        // ボンネット前面「414」デカール
+        const decal414 = TextureFactory.createVehicleDecalTexture('414');
+        const decal414Mat = new THREE.MeshStandardMaterial({ map: decal414, roughness: 0.4 });
+        const frontNumber = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.32), decal414Mat);
+        frontNumber.position.set(0.68, floorY + 0.82, 2.92);
+        frontNumber.rotation.x = -Math.PI * 0.5 + 0.22;
+        this.root.add(frontNumber);
+
+        // 5. キャビン外壁（左右壁・前部2枚窓枠・天井・後部出入口枠）
+        const wallH = 1.85;
+        const wallThick = 0.1;
+
+        // 左右サイドウォール（窓開口付き構造）
+        for (const side of [-1, 1]) {
+          const wx = side * 1.24;
+          // 下部腰壁
+          const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(wallThick, 0.92, 5.4), this.orangeMat);
+          lowerWall.position.set(wx, floorY + 0.46, -0.2);
+          lowerWall.castShadow = true;
+          this.root.add(lowerWall);
+
+          // 上部ヘッダー壁
+          const upperWall = new THREE.Mesh(new THREE.BoxGeometry(wallThick, 0.25, 5.4), this.orangeMat);
+          upperWall.position.set(wx, floorY + 1.725, -0.2);
+          this.root.add(upperWall);
+
+          // 窓間のピラー（前・中・後）
+          for (const [pz, pLen] of [[2.15, 0.65], [0.55, 0.95], [-1.35, 1.35], [-2.65, 0.5]]) {
+            const pillar = new THREE.Mesh(new THREE.BoxGeometry(wallThick, 0.68, pLen), this.orangeMat);
+            pillar.position.set(wx, floorY + 1.26, pz);
+            this.root.add(pillar);
+          }
+
+          // ガラス窓（運転席側・居住側）
+          for (const [gz, gLen] of [[1.4, 0.82], [-0.3, 0.72], [-2.2, 0.38]]) {
+            const pane = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.64, gLen), this.glassMat);
+            pane.position.set(wx, floorY + 1.26, gz);
+            this.root.add(pane);
+          }
+
+          // 側面「414」と「JARE」マーキングパネル
+          const side414 = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.34), decal414Mat);
+          side414.position.set(wx + side * 0.055, floorY + 0.62, 0.85);
+          side414.rotation.y = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+          this.root.add(side414);
+
+          const decalJare = TextureFactory.createVehicleDecalTexture('JARE');
+          const decalJareMat = new THREE.MeshStandardMaterial({ map: decalJare, roughness: 0.4 });
+          const sideJare = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.44), decalJareMat);
+          sideJare.position.set(wx + side * 0.055, floorY + 0.52, -1.75);
+          sideJare.rotation.y = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+          this.root.add(sideJare);
+
+          // 側面ステップラダー（画像中央の乗り降り用ハシゴ）
+          for (const lz of [0.65, 1.05]) {
+            const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.9, 8), this.orangeMat);
+            rail.position.set(wx + side * 0.14, floorY + 0.1, lz);
+            this.root.add(rail);
+          }
+          for (const ry of [-0.25, 0.05, 0.35]) {
+            const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 8), this.orangeMat);
+            rung.rotation.x = Math.PI * 0.5;
+            rung.position.set(wx + side * 0.14, floorY + ry, 0.85);
+            this.root.add(rung);
+          }
+
+          // 大型サイドミラーアーム（画像両側の上部張り出しミラー）
+          const mirrorArm = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 0.03), this.orangeMat);
+          mirrorArm.position.set(wx + side * 0.2, floorY + 1.66, 2.38);
+          this.root.add(mirrorArm);
+
+          const mirrorBody = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.16), this.orangeMat);
+          mirrorBody.position.set(wx + side * 0.38, floorY + 1.46, 2.42);
+          this.root.add(mirrorBody);
+        }
+
+        // 前面フロントガラス枠（左右2枚ウィンドウ＋中央ピラー＋ワイパー）
+        const frontLower = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.85, 0.12), this.orangeMat);
+        frontLower.position.set(0, floorY + 0.425, 2.44);
+        this.root.add(frontLower);
+
+        const frontTop = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.22, 0.12), this.orangeMat);
+        frontTop.position.set(0, floorY + 1.74, 2.44);
+        this.root.add(frontTop);
+
+        for (const px of [-1.23, 0, 1.23]) {
+          const fPillar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.82, 0.12), this.orangeMat);
+          fPillar.position.set(px, floorY + 1.24, 2.44);
+          this.root.add(fPillar);
+        }
+
+        for (const gx of [-0.62, 0.62]) {
+          const windshield = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.76), this.glassMat);
+          windshield.position.set(gx, floorY + 1.25, 2.45);
+          this.root.add(windshield);
+        }
+
+        // ルーフ（天井パネル＋黄色回転灯＋GPSアンテナ）
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 5.45), this.orangeMat);
+        roof.position.set(0, floorY + wallH + 0.04, -0.2);
+        roof.castShadow = true;
+        this.root.add(roof);
+
+        this.beaconMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.22, 12), this.beaconMat);
+        this.beaconMesh.position.set(0.45, floorY + wallH + 0.2, 1.85);
+        this.root.add(this.beaconMesh);
+
+        const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.9, 8), this.chromeMat);
+        antenna.position.set(-0.75, floorY + wallH + 0.5, 2.15);
+        this.root.add(antenna);
+
+        // 後部壁（中央に人が歩いて入れる出入口開口幅 0.96m を確保）
+        for (const side of [-1, 1]) {
+          const rearSide = new THREE.Mesh(new THREE.BoxGeometry(0.82, wallH, 0.12), this.orangeMat);
+          rearSide.position.set(side * 0.88, floorY + wallH * 0.5, -2.86);
+          this.root.add(rearSide);
+        }
+        const rearLintel = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.26, 0.12), this.orangeMat);
+        rearLintel.position.set(0, floorY + wallH - 0.13, -2.86);
+        this.root.add(rearLintel);
+
+        // ====================================================================
+        // 6. 車内設備（運転席・車載PC・車載ベッド）
+        // ====================================================================
+        // (A) 前部：運転席＆助手席＆計器ダッシュボード
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.72, 0.52), this.darkSteelMat);
+        dash.position.set(0, floorY + 0.36, 2.12);
+        this.root.add(dash);
+
+        const steerWheel = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.025, 8, 18), this.rubberMat);
+        steerWheel.position.set(0.62, floorY + 0.86, 1.82);
+        steerWheel.rotation.x = -0.55;
+        this.root.add(steerWheel);
+
+        // 運転席シート（右ハンドル位置 x=+0.62）＆助手席（x=-0.62）
+        for (const sx of [0.62, -0.62]) {
+          const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.42, 0.52), this.seatMat);
+          seatBase.position.set(sx, floorY + 0.21, 1.38);
+          this.root.add(seatBase);
+
+          const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.68, 0.12), this.seatMat);
+          seatBack.position.set(sx, floorY + 0.68, 1.15);
+          this.root.add(seatBack);
+        }
+
+        // 運転席インタラクト対象（乗車トリガー）
+        const driverTrigger = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.7), this.seatMat);
+        driverTrigger.position.set(0.62, floorY + 0.55, 1.38);
+        driverTrigger.visible = false;
+        this.root.add(driverTrigger);
+
+        this.propSystem.register({
+          id: 'jare414_driver_seat',
+          label: 'JARE 414 運転席',
+          prompt: '[E] JARE 414 水陸両用雪上車を運転する（陸上・海上航行対応）',
+          meshes: [driverTrigger, steerWheel],
+          action: () => {
+            this.app.enterVehicle();
+          }
+        });
+
+        // (B) 中央左舷：車載ワークステーションPCデスク
+        const pcGroup = new THREE.Group();
+        pcGroup.position.set(-0.82, floorY, 0.15);
+
+        const pcDesk = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 1.15), this.woodMat);
+        pcDesk.position.set(0, 0.36, 0);
+        pcGroup.add(pcDesk);
+
+        const screenTex = TextureFactory.createMonitorScreenTexture('JARE-414 MOBILE OS', [
+          'AMPHIBIOUS MODE: READY',
+          'GPS TRACKING: ACTIVE',
+          'SATCOM UPLINK: ONLINE',
+          'PRESS [E] TO OPEN PC'
+        ]);
+        const screenMat = new THREE.MeshStandardMaterial({
+          map: screenTex,
+          emissiveMap: screenTex,
+          emissive: 0xffffff,
+          emissiveIntensity: 0.75
+        });
+
+        const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.52), this.darkSteelMat);
+        bezel.position.set(-0.18, 0.96, 0);
+        pcGroup.add(bezel);
+
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.28), screenMat);
+        screen.position.set(-0.15, 0.96, 0);
+        screen.rotation.y = Math.PI * 0.5;
+        pcGroup.add(screen);
+
+        this.root.add(pcGroup);
+
+        this.propSystem.register({
+          id: 'jare414_onboard_pc',
+          label: 'JARE 414 車載PC',
+          prompt: '[E] 車載PCを起動する（マップ・メール・投票・研究解析）',
+          meshes: [pcGroup],
+          action: () => {
+            this.app.workstationOS.open('map', 'JARE 414 MOBILE WORKSTATION OS v2.4');
+          }
+        });
+
+        // (C) 後部右舷：車載ベッド（横向き・寝台マット＆枕＆毛布）
+        const bedGroup = new THREE.Group();
+        bedGroup.position.set(0.76, floorY, -1.55);
+
+        const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.34, 1.92), this.woodMat);
+        bedFrame.position.set(0, 0.17, 0);
+        bedGroup.add(bedFrame);
+
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 1.84), this.interiorWallMat);
+        mattress.position.set(0, 0.41, 0);
+        bedGroup.add(mattress);
+
+        const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.06, 1.25), this.bedBlanketMat);
+        blanket.position.set(0, 0.49, -0.25);
+        bedGroup.add(blanket);
+
+        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.1, 0.3), this.interiorWallMat);
+        pillow.position.set(0, 0.51, 0.65);
+        bedGroup.add(pillow);
+
+        this.root.add(bedGroup);
+
+        this.propSystem.register({
+          id: 'jare414_onboard_bed',
+          label: 'JARE 414 車載ベッド',
+          prompt: '[E] 車載ベッドで休息する（2時間経過・体調全快）',
+          meshes: [bedGroup],
+          action: () => {
+            this.app.timeSystem.advanceHours(2);
+            this.app.recoverStamina(100);
+            this.app.showToast('雪上車 JARE 414 の車載ベッドで2時間休息し、体調が100%になりました');
+          }
+        });
+
+        // ====================================================================
+        // 7. 後部牽引ソリ（画像左端のアルミソリ＋ドラム缶＋青い旗）
+        // ====================================================================
+        const sledGroup = new THREE.Group();
+        sledGroup.position.set(0, 0.18, -4.35);
+
+        const towBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.4), this.darkSteelMat);
+        towBar.position.set(0, 0.38, 0.9);
+        sledGroup.add(towBar);
+
+        const sledBed = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 2.2), this.chromeMat);
+        sledBed.position.set(0, 0.22, -0.2);
+        sledBed.castShadow = true;
+        sledGroup.add(sledBed);
+
+        for (const sx of [-0.92, 0.92]) {
+          const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 2.2), this.chromeMat);
+          sideWall.position.set(sx, 0.44, -0.2);
+          sledGroup.add(sideWall);
+        }
+
+        // 積載ドラム缶4本
+        const drumMat = new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.45, metalness: 0.65 });
+        for (const [dx, dz] of [[-0.42, 0.35], [0.42, 0.35], [-0.42, -0.45], [0.42, -0.45]]) {
+          const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 14), drumMat);
+          drum.position.set(dx, 0.7, dz);
+          drum.castShadow = true;
+          sledGroup.add(drum);
+        }
+
+        // ソリ後部の青い標識旗（画像左端の青い旗）
+        const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 8), this.woodMat);
+        flagPole.position.set(-0.85, 1.25, -1.15);
+        sledGroup.add(flagPole);
+
+        const blueFlagMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, side: THREE.DoubleSide, roughness: 0.6 });
+        const blueFlag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.36), blueFlagMat);
+        blueFlag.position.set(-0.85, 2.08, -1.42);
+        blueFlag.rotation.y = Math.PI * 0.5;
+        sledGroup.add(blueFlag);
+
+        this.root.add(sledGroup);
+        this.scene.add(this.root);
+      }
+
+      getDriverEyeWorldPos() {
+        const localEye = new THREE.Vector3(0.62, 1.06 + 1.22, 1.48);
+        return localEye.applyMatrix4(this.root.matrixWorld);
+      }
+
+      getRearExitWorldPos() {
+        const localExit = new THREE.Vector3(0, 0, -3.55);
+        return localExit.applyMatrix4(this.root.matrixWorld);
+      }
+
+      isPointInsideCabin(worldX, worldZ) {
+        const dx = worldX - this.position.x;
+        const dz = worldZ - this.position.z;
+        const cos = Math.cos(-this.yaw);
+        const sin = Math.sin(-this.yaw);
+        const lx = dx * cos - dz * sin;
+        const lz = dx * sin + dz * cos;
+        return Math.abs(lx) < 1.15 && lz > -2.9 && lz < 2.25;
+      }
+
+      getCabinFloorHeight(worldX, worldZ) {
+        if (this.isPointInsideCabin(worldX, worldZ)) {
+          return this.position.y + 1.11;
+        }
+        return null;
+      }
+
+      update(dt, inputManager, isUiBlocking) {
+        // パトランプ点滅アニメーション
+        if (this.beaconMesh) {
+          this.beaconMesh.rotation.y += dt * 6.0;
+        }
+
+        const geo = WORLD_GEOGRAPHY.getTerrainInfoAtWorld(this.position.x, this.position.z);
+        this.isAmphibiousWater = !geo.isLand;
+
+        if (this.isDriven && !isUiBlocking) {
+          const { right, forward, isSprinting } = inputManager.getMovementInput();
+          // forward: -1が前進(W), +1が後退(S)
+          const throttle = -forward;
+          const maxSpeed = isSprinting ? 48.0 : 22.0; // 水陸両用高速モード対応
+          const targetSpeed = throttle * maxSpeed;
+
+          this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 3.2);
+
+          if (Math.abs(this.speed) > 0.25) {
+            const turnSign = this.speed >= 0 ? 1 : -1;
+            this.yaw -= right * 1.15 * dt * turnSign;
+          }
+
+          const vx = Math.sin(this.yaw) * this.speed;
+          const vz = Math.cos(this.yaw) * this.speed;
+          const nextX = this.position.x + vx * dt;
+          const nextZ = this.position.z + vz * dt;
+
+          // 基地建物への衝突のみ回避（海と陸は水陸両用で自由走行）
+          const hitStation = Math.abs(nextX) < 30.5 && Math.abs(nextZ) < 20.5;
+          if (!hitStation) {
+            this.position.x = nextX;
+            this.position.z = nextZ;
+          } else {
+            this.speed = 0;
+          }
+
+          // 転輪回転
+          for (const w of this.wheels) {
+            w.rotation.x += (this.speed * dt) / 0.36;
+          }
+        } else {
+          this.speed *= Math.max(0, 1 - dt * 5);
+        }
+
+        // 地上高 or 水陸両用フロート喫水高
+        const updatedGeo = WORLD_GEOGRAPHY.getTerrainInfoAtWorld(this.position.x, this.position.z);
+        this.isAmphibiousWater = !updatedGeo.isLand;
+        const targetY = updatedGeo.isLand
+          ? updatedGeo.height
+          : -2.45 + Math.sin(performance.now() * 0.003) * 0.08;
+
+        this.position.y += (targetY - this.position.y) * Math.min(1, dt * 8.0);
+        this.root.position.copy(this.position);
+        this.root.rotation.y = this.yaw;
+      }
+    }
+
+    /**
+     * ============================================================================
      * 3D 降雪 & 吹雪（ブリザード）パーティクルシステム
      * ============================================================================
      */
@@ -1174,7 +1758,6 @@
         this.scene = scene;
         this.isIndoorsFn = isIndoorsFn;
 
-        // 'snow' | 'blizzard' | 'clear'
         this.mode = 'snow';
         this.autoCycleTimer = 0;
 
@@ -1198,7 +1781,6 @@
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
-        // 円形ソフト雪結晶テクスチャ
         const spriteCanvas = document.createElement('canvas');
         spriteCanvas.width = 32;
         spriteCanvas.height = 32;
@@ -1262,7 +1844,6 @@
       }
 
       update(dt, playerPos, elapsedSec) {
-        // 45秒ごとに 降雪 -> 猛吹雪 -> 快晴 を自動サイクル
         this.autoCycleTimer += dt;
         if (this.autoCycleTimer > 45) {
           this.autoCycleTimer = 0;
@@ -1323,7 +1904,7 @@
     }
 
     /**
-     * PC 統合OSシステム（ワールドマップA〜U拠点・メール・在外選挙・氷床研究・音響観測・気象監視）
+     * PC 統合ワークステーション OS（ワールドマップA〜U拠点・メール・在外選挙・氷床研究・音響観測・気象監視）
      */
     class StationWorkstationOS {
       constructor(app) {
@@ -1340,7 +1921,6 @@
 
         this.selectedCampCode = '初期';
 
-        // 1. メールデータ
         this.inbox = [
           {
             from: '本国・家族 (Port Atlantis 自宅)',
@@ -1357,7 +1937,6 @@
         ];
         this.sentMails = [];
 
-        // 2. 架空政党・候補者データ（在外電子投票）
         this.candidates = [
           {
             id: 'cand_1',
@@ -1387,7 +1966,6 @@
         this.selectedCandidateId = 'cand_1';
         this.votedRecord = null;
 
-        // 3. 氷床コア専門研究データ
         this.iceSamples = [
           {
             id: 'CORE-N04-012m',
@@ -1422,7 +2000,6 @@
         ];
         this.selectedIceId = 'CORE-N04-118m';
 
-        // 4. 音響観測チャンネル
         this.acousticChannels = [
           {
             id: 'ch_calving',
@@ -1523,13 +2100,20 @@
           ) / 1000
         ).toFixed(1);
 
+        const vehicleDistKm = (
+          Math.hypot(
+            this.app.snowcat.position.x - this.app.player.position.x,
+            this.app.snowcat.position.z - this.app.player.position.z
+          ) / 1000
+        ).toFixed(2);
+
         this.contentEl.innerHTML = `
           <div class="pc-grid-2">
             <div class="pc-card">
               <h3>極地ワールドマップ (${WORLD_GEOGRAPHY.frameDimensionLabel})</h3>
               <canvas id="worldmap-canvas" width="440" height="330"></canvas>
               <div style="font-size:11px; color:#9eb3c4; margin-top:6px;">
-                緑点: 初期拠点(N-04) / 黄点: キャンプ地点 A〜U / 赤十字: 現在地 / 茶線: 山みゃく
+                緑点: 初期拠点(N-04) / 黄点: キャンプ地点 A〜U / 赤十字: 現在地 / 橙四角: JARE 414 雪上車
               </div>
             </div>
 
@@ -1539,7 +2123,8 @@
 ・主大陸 (A〜L, 初期): 9,850,000 km²
 ・南西大島 (M〜S): 570,000 km²
 ・南方北島 (T): 25,000 km²
-・南方南島 (U): 15,000 km²</div>
+・南方南島 (U): 15,000 km²
+水陸両用雪上車 JARE 414 まで: ${vehicleDistKm} km</div>
 
               <div class="pc-field" style="margin-top:10px;">
                 <label>展開・移動先キャンプ地点を選択（全22拠点）</label>
@@ -1549,13 +2134,13 @@
 所属陸地: ${selCamp.region}
 現在地からの直線距離: ${distKm} km</div>
               <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button id="btn-deploy-camp" type="button" class="hud-btn primary">選択したキャンプ地点へ雪上車で展開する</button>
+                <button id="btn-deploy-camp" type="button" class="hud-btn primary">選択したキャンプ地点へ展開（雪上車も随伴）</button>
               </div>
             </div>
           </div>
         `;
 
-        this._drawWorldMapCanvas();
+        this.app.drawMapToCanvas(document.getElementById('worldmap-canvas'), this.selectedCampCode);
 
         document.getElementById('camp-select').addEventListener('change', (e) => {
           this.selectedCampCode = e.target.value;
@@ -1566,97 +2151,6 @@
           this.app.deployToCamp(this.selectedCampCode);
           this.close();
         });
-      }
-
-      _drawWorldMapCanvas() {
-        const canvas = document.getElementById('worldmap-canvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
-
-        ctx.fillStyle = '#06111c';
-        ctx.fillRect(0, 0, w, h);
-
-        // 枠線 (500000000 x 500000000)
-        ctx.strokeStyle = 'rgba(154, 192, 222, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(10, 10, w - 20, h - 20);
-
-        const toPx = (u, v) => ({
-          x: 10 + ((u - 0.15) / 0.55) * (w - 20),
-          y: 10 + ((v - 0.12) / 0.78) * (h - 20)
-        });
-
-        // 陸地ポリゴン描画
-        for (const lm of WORLD_GEOGRAPHY.landmasses) {
-          ctx.fillStyle = '#dce7f2';
-          ctx.strokeStyle = '#5ab8eb';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          lm.outlineNorm.forEach(([u, v], i) => {
-            const p = toPx(u, v);
-            if (i === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          });
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          if (lm.mountainRangeNorm) {
-            ctx.strokeStyle = '#8a5a36';
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            lm.mountainRangeNorm.forEach(([u, v], i) => {
-              const p = toPx(u, v);
-              if (i === 0) ctx.moveTo(p.x, p.y);
-              else ctx.lineTo(p.x, p.y);
-            });
-            ctx.stroke();
-          }
-        }
-
-        // 面積ラベル
-        ctx.fillStyle = '#0b1c2e';
-        ctx.font = 'bold 12px monospace';
-        const pMain = toPx(0.45, 0.37);
-        ctx.fillText('9850000', pMain.x - 24, pMain.y);
-
-        ctx.fillStyle = '#8ad4ff';
-        ctx.font = '10px monospace';
-        const p57 = toPx(0.32, 0.65);
-        ctx.fillText('570000', p57.x - 22, p57.y);
-        const p25 = toPx(0.48, 0.77);
-        ctx.fillText('25000', p25.x, p25.y);
-        const p15 = toPx(0.44, 0.84);
-        ctx.fillText('15000', p15.x - 10, p15.y);
-
-        // キャンプ地点 初期 + A〜U
-        for (const c of WORLD_GEOGRAPHY.camps) {
-          const p = toPx(c.u, c.v);
-          const isInit = c.code === '初期';
-          const isSel = c.code === this.selectedCampCode;
-          ctx.fillStyle = isInit ? '#22c55e' : isSel ? '#f59e0b' : '#0f172a';
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, isSel ? 4.5 : 3.0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = isInit ? '#4be09b' : '#e09b3d';
-          ctx.font = 'bold 9px sans-serif';
-          ctx.fillText(c.code, p.x + 4, p.y - 2);
-        }
-
-        // プレイヤー現在地マーカー
-        const curNorm = WORLD_GEOGRAPHY.worldToNorm(this.app.player.position.x, this.app.player.position.z);
-        const curPx = toPx(curNorm.u, curNorm.v);
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(curPx.x - 5, curPx.y);
-        ctx.lineTo(curPx.x + 5, curPx.y);
-        ctx.moveTo(curPx.x, curPx.y - 5);
-        ctx.lineTo(curPx.x, curPx.y + 5);
-        ctx.stroke();
       }
 
       _renderMailApp() {
@@ -1704,7 +2198,7 @@
               </div>
               <div class="pc-field">
                 <label>本文</label>
-                <textarea id="mail-body" class="pc-textarea" placeholder="家族や友人へのメッセージを入力してください...">こちらはN-04観測基地。外は吹雪だけど基地の中は暖房が効いていて元気でやっています。観測データも順調に取れているよ！</textarea>
+                <textarea id="mail-body" class="pc-textarea" placeholder="家族や友人へのメッセージを入力してください...">こちらはN-04観測基地。外は吹雪だけど基地の中は暖房が効いていて元気でやっています。水陸両用雪上車JARE 414での調査も順調だよ！</textarea>
               </div>
               <button id="btn-send-mail" type="button" class="hud-btn primary">衛星回線で送信する</button>
             </div>
@@ -1767,7 +2261,7 @@
         const statusHtml = this.votedRecord
           ? `<div class="mono-readout">【在外電子投票 完了証明書】
 投票日時: ${this.votedRecord.time}
-投票拠点: N-04 OBSERVATION STATION
+投票拠点: N-04 OBSERVATION STATION / JARE-414
 選択政党: ${this.votedRecord.party}
 候補者名: ${this.votedRecord.name}
 認証ハッシュ: ${this.votedRecord.hash}</div>`
@@ -1981,7 +2475,7 @@ ${ch.classification}
 主発電機ステータス: ${this.app.generatorActive ? '稼働中 (出力 48.5 kW / 60Hz)' : '待機モード'}
 居住区・研究室室温: +21.4 ℃
 加圧貯水ボイラー: 2,450 L (水温 64.0℃)
-外気気密ハッチ: 全10区画 正常閉鎖可能</div>
+JARE 414 水陸両用雪上車: ${this.app.snowcat.isAmphibiousWater ? '水上航行中' : '陸上待機/走行中'}</div>
             </div>
             <div class="pc-card">
               <h3>気象・降雪・吹雪テレメトリ (AWS-N04)</h3>
@@ -2125,6 +2619,8 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
 
           if (isFirstPress) {
             if (e.code === 'KeyE') this.eventBus.emit('input:interact');
+            else if (e.code === 'KeyF') this.eventBus.emit('input:exitVehicle');
+            else if (e.code === 'KeyM') this.eventBus.emit('ui:toggleMap');
             else if (e.code === 'Escape') this.eventBus.emit('ui:escape');
           }
         });
@@ -2289,8 +2785,8 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.input = inputManager;
         this.collision = collisionSystem;
 
-        this.eyeHeight = 1.68;
-        this.radius = 0.42;
+        this.eyeHeight = 1.62;
+        this.radius = 0.36;
         this.walkSpeed = 4.6;
         this.sprintSpeed = 12.0;
         this.lookSensitivity = 0.0022;
@@ -2304,6 +2800,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.facingYaw = Math.PI;
 
         this.seatedState = null;
+        this.drivingVehicle = null;
         this._syncCamera();
       }
 
@@ -2345,6 +2842,14 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.pitch -= look.y * this.lookSensitivity;
         const maxPitch = Math.PI * 0.46;
         this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch));
+
+        // 雪上車 JARE 414 運転中モード
+        if (this.drivingVehicle) {
+          this.isMoving = false;
+          this.position.copy(this.drivingVehicle.getDriverEyeWorldPos());
+          this._syncCamera();
+          return;
+        }
 
         const { right, forward, isSprinting } = this.input.getMovementInput();
         this.isSprinting = isSprinting;
@@ -2709,9 +3214,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
     }
 
-    /**
-     * 100倍超巨大ワールドマップ・3D大陸＆島・キャンプA〜U構築システム
-     */
     class EnvironmentSystem {
       constructor(scene, eventBus, flagTexture, snowBumpTex, colliders, propSystem, appRef) {
         this.scene = scene;
@@ -2757,7 +3259,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _buildDynamicTerrainAndOcean() {
-        // プレイヤー周囲の高精細ダイナミックチャンク（100倍超巨大ワールドでも高精度維持）
         this.localChunkSize = 900;
         const segs = 120;
         this.localGeo = new THREE.PlaneGeometry(this.localChunkSize, this.localChunkSize, segs, segs);
@@ -2775,7 +3276,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.localTerrainMesh.receiveShadow = true;
         this.scene.add(this.localTerrainMesh);
 
-        // 極海（海面メッシュ）
         const oceanMat = new THREE.MeshStandardMaterial({
           color: 0x0d2b45,
           roughness: 0.25,
@@ -2814,7 +3314,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _buildWorldLandmassesAndCamps() {
-        // 手描きマップの主大陸 (9850000)・島 (570000, 25000, 15000) の3D広域シルエットと全キャンプ A〜U を実空間配置
         const snowLandMat = new THREE.MeshStandardMaterial({
           color: 0xe4eff8,
           roughness: 0.9,
@@ -2825,7 +3324,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           const shape = new THREE.Shape();
           lm.outlineNorm.forEach(([u, v], idx) => {
             const wp = WORLD_GEOGRAPHY.normToWorld(u, v);
-            // rotateX(-PI/2) 後の座標と一致させるため (x, -z)
             if (idx === 0) shape.moveTo(wp.x, -wp.z);
             else shape.lineTo(wp.x, -wp.z);
           });
@@ -2839,7 +3337,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           this.scene.add(mesh);
         }
 
-        // 「山みゃく」3D連峰オブジェクト
         const mountainMat = new THREE.MeshStandardMaterial({
           color: 0xd0e0ee,
           roughness: 0.85,
@@ -2861,26 +3358,23 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           }
         }
 
-        // キャンプ地点 A 〜 U の3D観測キャンプテント＆ビーコン設備を設置
         const tentMat = new THREE.MeshStandardMaterial({ color: 0xd97724, roughness: 0.6 });
         const poleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.25 });
         const beaconMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.5 });
 
         for (const camp of WORLD_GEOGRAPHY.camps) {
-          if (camp.code === '初期') continue; // 初期地点はN-04本基地
+          if (camp.code === '初期') continue;
           const wp = WORLD_GEOGRAPHY.normToWorld(camp.u, camp.v);
           const groundY = Math.max(0, WORLD_GEOGRAPHY.getTerrainInfoAtWorld(wp.x, wp.z).height);
 
           const campGroup = new THREE.Group();
           campGroup.position.set(wp.x, groundY, wp.z);
 
-          // 観測テント
           const tent = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.2, 2.1, 6), tentMat);
           tent.position.y = 1.05;
           tent.castShadow = true;
           campGroup.add(tent);
 
-          // 通信ビーコンマスト
           const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 6.5, 8), poleMat);
           mast.position.set(2.8, 3.25, 0);
           campGroup.add(mast);
@@ -2998,7 +3492,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         const skyCol = this.skyColorNight.clone().lerp(this.skyColorDay, dayFactor);
         skyCol.lerp(this.skyColorTwilight, clampTwilight * 0.45);
 
-        // 吹雪時は空と霧を白銀のホワイトアウト寄りに補正
         if (weatherFogDensity > 0.012) {
           skyCol.lerp(new THREE.Color(0xc8d8e6), 0.65);
         }
@@ -3332,7 +3825,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       _buildDetailedFurnishings() {
         const y0 = 0.16;
 
-        // 1. 管理室PCデスク（ワールドマップA〜U・メール・在外投票対応）
+        // 1. 管理室PCデスク
         this._createDeskWithMonitors({
           id: 'admin_desk',
           title: 'COMMAND & WORLD MAP PC',
@@ -3348,7 +3841,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         });
         this._createChair('chair_admin_1', -19.5, -9.35, y0, Math.PI);
 
-        // 2. 気象観測室コンソール（音響観測・吹雪テレメトリ対応）
+        // 2. 気象観測室コンソール
         this._createLabBench({
           id: 'meteo_bench',
           title: 'ACOUSTIC & METEO WORKSTATION',
@@ -3400,7 +3893,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         // 10. 整備格納庫
         this._createLabBench({
           id: 'hangar_bench',
-          title: 'SNOWCAT EXPEDITION TERMINAL',
+          title: 'JARE-414 VEHICLE & EXPEDITION TERMINAL',
           x: 21.5, z: 10.6, w: 3.4, d: 1.2, y0,
           mode: 'hangar',
           defaultTab: 'map'
@@ -3507,7 +4000,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
             ? ['HYDROPHONE CH1-3: ONLINE', 'CALVING WAVE: 118.4 dB', 'WEATHER: SNOW / BLIZZARD', 'PRESS [E] TO ANALYZE']
             : mode === 'lab'
               ? ['SAMPLE: CORE-N04-118m', 'CO2: 242 ppm | d18O: -43.8', 'LASER SPECTROMETER: READY', 'PRESS [E] TO OPEN LAB OS']
-              : ['SNOWCAT EXPEDITION: READY', '21 CAMPS (A - U) MAPPED', 'ALL SYSTEMS NOMINAL', 'PRESS [E] TO OPEN OS']
+              : ['JARE-414 AMPHIBIOUS: READY', '21 CAMPS (A - U) MAPPED', 'ALL SYSTEMS NOMINAL', 'PRESS [E] TO OPEN OS']
         );
         const screenMat = new THREE.MeshStandardMaterial({
           map: screenTex,
@@ -4065,6 +4558,10 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.promptEl = document.getElementById('interact-prompt');
         this.helpPanelEl = document.getElementById('help-panel');
         this.toastContainerEl = document.getElementById('toast-container');
+        this.minimapCanvas = document.getElementById('minimap-canvas');
+
+        this.vehicleHudEl = document.getElementById('vehicle-hud-banner');
+        this.vehicleHudTextEl = document.getElementById('vehicle-hud-text');
 
         this.modalEl = document.getElementById('device-modal');
         this.modalTitleEl = document.getElementById('device-modal-title');
@@ -4118,6 +4615,9 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         this.colliders.push(...stationData.colliders);
         this.zones = stationData.zones;
 
+        // 水陸両用大型雪上車 JARE 414 を構築
+        this.snowcat = new AmphibiousSnowcatJare414(this.scene, this.propSystem, this);
+
         this.shovelSystem = new SnowShovelSystem(this.scene, this.eventBus, this.colliders);
 
         const collisionSystem = {
@@ -4145,8 +4645,26 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
             this.closeDeviceModal();
             return;
           }
+          if (this.player.drivingVehicle) {
+            this.exitVehicle();
+            return;
+          }
           if (this.currentInteractable && typeof this.currentInteractable.action === 'function') {
             this.currentInteractable.action();
+          }
+        });
+
+        this.eventBus.on('input:exitVehicle', () => {
+          if (this.player.drivingVehicle) {
+            this.exitVehicle();
+          }
+        });
+
+        this.eventBus.on('ui:toggleMap', () => {
+          if (this.workstationOS.isOpen && this.workstationOS.activeTab === 'map') {
+            this.workstationOS.close();
+          } else {
+            this.workstationOS.open('map', 'POLAR NAVIGATION MAP // 500000000×500000000');
           }
         });
 
@@ -4190,6 +4708,30 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           });
         }
 
+        const openMapHudBtn = document.getElementById('btn-open-map-hud');
+        if (openMapHudBtn) {
+          openMapHudBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.workstationOS.open('map', 'POLAR NAVIGATION MAP // 500000000×500000000');
+          });
+        }
+
+        const minimapBox = document.getElementById('minimap-box');
+        if (minimapBox) {
+          minimapBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.workstationOS.open('map', 'POLAR NAVIGATION MAP // 500000000×500000000');
+          });
+        }
+
+        const exitVehicleBtn = document.getElementById('btn-exit-vehicle');
+        if (exitVehicleBtn) {
+          exitVehicleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.exitVehicle();
+          });
+        }
+
         const closeButtons = [
           document.getElementById('btn-close-modal'),
           document.getElementById('btn-close-modal-footer')
@@ -4221,19 +4763,147 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
         });
       }
 
+      enterVehicle() {
+        this.player.standUp();
+        this.snowcat.isDriven = true;
+        this.player.drivingVehicle = this.snowcat;
+        this.player.yaw = this.snowcat.yaw + Math.PI;
+        this.vehicleHudEl.classList.remove('hidden');
+        this.showToast('JARE 414 水陸両用雪上車に乗車しました（W/A/S/D操縦・Shift加速・F降車）');
+      }
+
+      exitVehicle() {
+        if (!this.player.drivingVehicle) return;
+        this.snowcat.isDriven = false;
+        this.player.drivingVehicle = null;
+        this.vehicleHudEl.classList.add('hidden');
+        // 車内の通路中央に降車（車内ベッド・PCへそのまま歩ける）
+        const cabinCenter = new THREE.Vector3(0, 0, 0.2).applyMatrix4(this.snowcat.root.matrixWorld);
+        this.player.teleportTo(cabinCenter.x, cabinCenter.z);
+        this.showToast('運転席から降りました（車内ベッド・PC利用、または後方ドアから外へ出られます）');
+      }
+
       deployToCamp(campCode) {
         const camp = WORLD_GEOGRAPHY.camps.find((c) => c.code === campCode);
         if (!camp) return;
         if (camp.code === '初期') {
           this.environment.updateLocalTerrainChunk(0, 24);
           this.player.teleportTo(0, 24);
+          this.snowcat.position.set(-5.8, 0, 23.0);
+          this.snowcat.yaw = Math.PI * 0.35;
           this.showToast('初期拠点 (N-04観測基地) に帰還しました');
           return;
         }
         const wp = WORLD_GEOGRAPHY.normToWorld(camp.u, camp.v);
         this.environment.updateLocalTerrainChunk(wp.x, wp.z + 6);
         this.player.teleportTo(wp.x, wp.z + 6);
-        this.showToast(`${camp.label} [${camp.region}] に雪上車で展開しました`);
+        // 雪上車 JARE 414 もキャンプ横に随伴配置
+        const groundY = Math.max(0, WORLD_GEOGRAPHY.getTerrainInfoAtWorld(wp.x - 6, wp.z + 4).height);
+        this.snowcat.position.set(wp.x - 6, groundY, wp.z + 4);
+        this.showToast(`${camp.label} [${camp.region}] に展開しました（JARE 414 随伴）`);
+      }
+
+      /**
+       * 常時ミニマップ & PC拡大マップ共通の精密描画関数
+       */
+      drawMapToCanvas(canvas, highlightCampCode = null) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const isMini = w <= 200;
+
+        ctx.fillStyle = '#06111c';
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = isMini ? 4 : 10;
+        ctx.strokeStyle = 'rgba(154, 192, 222, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+        const toPx = (u, v) => ({
+          x: pad + ((u - 0.15) / 0.55) * (w - pad * 2),
+          y: pad + ((v - 0.12) / 0.78) * (h - pad * 2)
+        });
+
+        for (const lm of WORLD_GEOGRAPHY.landmasses) {
+          ctx.fillStyle = '#dce7f2';
+          ctx.strokeStyle = '#5ab8eb';
+          ctx.lineWidth = isMini ? 1.0 : 1.4;
+          ctx.beginPath();
+          lm.outlineNorm.forEach(([u, v], i) => {
+            const p = toPx(u, v);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          if (lm.mountainRangeNorm) {
+            ctx.strokeStyle = '#8a5a36';
+            ctx.lineWidth = isMini ? 1.5 : 2.4;
+            ctx.beginPath();
+            lm.mountainRangeNorm.forEach(([u, v], i) => {
+              const p = toPx(u, v);
+              if (i === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+          }
+        }
+
+        if (!isMini) {
+          ctx.fillStyle = '#0b1c2e';
+          ctx.font = 'bold 12px monospace';
+          const pMain = toPx(0.45, 0.37);
+          ctx.fillText('9850000', pMain.x - 24, pMain.y);
+
+          ctx.fillStyle = '#8ad4ff';
+          ctx.font = '10px monospace';
+          const p57 = toPx(0.32, 0.65);
+          ctx.fillText('570000', p57.x - 22, p57.y);
+          const p25 = toPx(0.48, 0.77);
+          ctx.fillText('25000', p25.x, p25.y);
+          const p15 = toPx(0.44, 0.84);
+          ctx.fillText('15000', p15.x - 10, p15.y);
+        }
+
+        for (const c of WORLD_GEOGRAPHY.camps) {
+          const p = toPx(c.u, c.v);
+          const isInit = c.code === '初期';
+          const isSel = c.code === highlightCampCode;
+          ctx.fillStyle = isInit ? '#22c55e' : isSel ? '#f59e0b' : '#0f172a';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isMini ? (isInit ? 2.6 : 1.6) : (isSel ? 4.5 : 3.0), 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!isMini) {
+            ctx.fillStyle = isInit ? '#4be09b' : '#e09b3d';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.fillText(c.code, p.x + 4, p.y - 2);
+          }
+        }
+
+        // 水陸両用雪上車 JARE 414 位置（オレンジ四角）
+        if (this.snowcat) {
+          const vNorm = WORLD_GEOGRAPHY.worldToNorm(this.snowcat.position.x, this.snowcat.position.z);
+          const vPx = toPx(vNorm.u, vNorm.v);
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(vPx.x - 3, vPx.y - 3, 6, 6);
+        }
+
+        // プレイヤー現在地マーカー（赤十字＋視線方向）
+        const curNorm = WORLD_GEOGRAPHY.worldToNorm(this.player.position.x, this.player.position.z);
+        const curPx = toPx(curNorm.u, curNorm.v);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(curPx.x - 5, curPx.y);
+        ctx.lineTo(curPx.x + 5, curPx.y);
+        ctx.moveTo(curPx.x, curPx.y - 5);
+        ctx.lineTo(curPx.x, curPx.y + 5);
+        ctx.stroke();
       }
 
       openDeviceModal(title, bodyText, actionLabel, onAction) {
@@ -4279,6 +4949,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _isInsideRoofedRoom(x, z) {
+        if (this.snowcat && this.snowcat.isPointInsideCabin(x, z)) return true;
         for (const zone of this.zones) {
           if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
             return true;
@@ -4288,6 +4959,7 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _isOutdoorSnow(x, z) {
+        if (this.snowcat && this.snowcat.isPointInsideCabin(x, z)) return false;
         const onBaseDeck = Math.abs(x) <= 28 && Math.abs(z) <= 18;
         const onObsDeck = x >= 14.5 && x <= 21.5 && z >= -19.5 && z <= -12.5;
         if (onBaseDeck || onObsDeck) return false;
@@ -4295,6 +4967,10 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _getGroundHeight(x, z) {
+        if (this.snowcat) {
+          const cabinH = this.snowcat.getCabinFloorHeight(x, z);
+          if (cabinH !== null) return cabinH;
+        }
         if (Math.abs(x) <= 28 && Math.abs(z) <= 18) return 0.16;
         if (x >= 14.5 && x <= 21.5 && z >= -19.5 && z <= -12.5) return 0.24;
         return WORLD_GEOGRAPHY.getTerrainInfoAtWorld(x, z).height;
@@ -4303,6 +4979,12 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       _updateLocationIndicator() {
         const px = this.player.position.x;
         const pz = this.player.position.z;
+
+        if (this.player.drivingVehicle || (this.snowcat && this.snowcat.isPointInsideCabin(px, pz))) {
+          const modeLabel = this.snowcat.isAmphibiousWater ? '水上航行中' : '陸上';
+          this.locationEl.textContent = `現在地: 水陸両用雪上車 JARE 414 車内 (${modeLabel})`;
+          return;
+        }
 
         for (const zone of this.zones) {
           if (px >= zone.minX && px <= zone.maxX && pz >= zone.minZ && pz <= zone.maxZ) {
@@ -4321,7 +5003,6 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
           return;
         }
 
-        // 近傍キャンプ地点判定
         let nearestCamp = null;
         let nearestDist = Infinity;
         for (const c of WORLD_GEOGRAPHY.camps) {
@@ -4343,33 +5024,26 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
       }
 
       _updateInteractionPrompt() {
-        if (this.workstationOS.isOpen || !this.modalEl.classList.contains('hidden')) {
+        if (this.workstationOS.isOpen || !this.modalEl.classList.contains('hidden') || this.player.drivingVehicle) {
+          this.currentInteractable = null;
           this.promptEl.classList.add('hidden');
           return;
         }
 
         const { origin, dir } = this.player.getForwardRay();
-        const doorTarget = this.doorSystem.findInteractable(origin, dir, 3.0);
-        const propTarget = this.propSystem.findInteractable(origin, dir, 3.2);
-        const flagTarget = this.environment.findInteractable(origin, dir, 3.8);
-        const shovelTarget = this.shovelSystem.findInteractable(origin, dir, 3.6);
-        const target = doorTarget || propTarget || flagTarget || shovelTarget;
-        this.currentInteractable = target;
+        const target =
+          this.doorSystem.findInteractable(origin, dir, 3.0) ||
+          this.propSystem.findInteractable(origin, dir, 3.3) ||
+          this.environment.findInteractable(origin, dir, 3.8) ||
+          this.shovelSystem.findInteractable(origin, dir, 3.6);
 
+        this.currentInteractable = target;
         if (target) {
           this.promptEl.textContent = target.prompt;
           this.promptEl.classList.remove('hidden');
         } else {
           this.promptEl.classList.add('hidden');
         }
-      }
-
-      _updateEnvStatus() {
-        if (!this.envStatusEl) return;
-        const wm = this.weatherSystem.getWeatherMetrics();
-        const flagLabel = this.environment.isFlagRaised ? '掲揚中' : '降下中';
-        const genLabel = this.generatorActive ? '稼働中' : '待機';
-        this.envStatusEl.textContent = `天候: ${wm.jpLabel} | 旗: ${flagLabel} | 発電: ${genLabel}`;
       }
 
       showToast(message) {
@@ -4393,26 +5067,43 @@ A.N.A.P.O.E. 基地旗: ${this.app.environment.isFlagRaised ? '掲揚中' : '降
 
         this.timeSystem.update(dt);
         const snap = this.timeSystem.getSnapshot();
-
-        this.player.update(dt, isUiBlocking);
-        this.environment.updateLocalTerrainChunk(this.player.position.x, this.player.position.z);
-
         const wm = this.weatherSystem.getWeatherMetrics();
+
+        this.environment.updateLocalTerrainChunk(this.player.position.x, this.player.position.z);
         this.environment.updateByTime(snap.normalizedDay, this.elapsedSec, dt, wm.fogDensity);
         this.weatherSystem.update(dt, this.player.position, this.elapsedSec);
-
         this.doorSystem.update(dt);
+
+        this.snowcat.update(dt, this.inputManager, isUiBlocking);
+        this.player.update(dt, isUiBlocking);
+
+        if (this.player.drivingVehicle) {
+          const kmh = Math.abs(this.snowcat.speed * 3.6).toFixed(0);
+          const modeStr = this.snowcat.isAmphibiousWater ? '水上航行モード (水陸両用)' : '雪原・陸上クローラー走行';
+          this.vehicleHudTextEl.textContent = `JARE 414 | ${modeStr} | ${kmh} km/h`;
+        }
+
         this.footprintSystem.update(dt, this.player, this.shovelSystem.piles);
 
         this._updateLocationIndicator();
         this._updateInteractionPrompt();
-        this._updateEnvStatus();
+
+        // 常時表示ミニマップのリアルタイム更新
+        this.drawMapToCanvas(this.minimapCanvas, null);
+
+        if (this.envStatusEl) {
+          const flagText = this.environment.isFlagRaised ? '掲揚中' : '降下中';
+          const genText = this.generatorActive ? '稼働中' : '待機中';
+          this.envStatusEl.textContent = `天候: ${wm.jpLabel} | 旗: ${flagText} | 発電: ${genText}`;
+        }
 
         this.renderer.render(this.scene, this.camera);
       }
     }
 
-    new PolarObserverApp();
+    window.addEventListener('DOMContentLoaded', () => {
+      window.polarObserverApp = new PolarObserverApp();
+    });
   </script>
 </body>
 </html>
